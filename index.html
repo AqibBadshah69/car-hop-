@@ -368,12 +368,50 @@
         .shake-anim {
             animation: shakeError 0.38s ease-in-out;
         }
+
+        /* Neon Pulse Branding Text on Sign-In Screen */
+        @keyframes neonSlowPulse {
+            0%, 100% {
+                color: #e0f7ff;
+                text-shadow:
+                    0 0 6px rgba(56, 189, 248, 0.85),
+                    0 0 16px rgba(14, 165, 233, 0.7),
+                    0 0 30px rgba(2, 132, 199, 0.5);
+                opacity: 0.92;
+                transform: scale(1);
+            }
+            50% {
+                color: #ffffff;
+                text-shadow:
+                    0 0 10px rgba(125, 211, 252, 1),
+                    0 0 24px rgba(56, 189, 248, 0.95),
+                    0 0 42px rgba(14, 165, 233, 0.8),
+                    0 0 60px rgba(3, 105, 161, 0.6);
+                opacity: 1;
+                transform: scale(1.015);
+            }
+        }
+
+        .neon-brand-title {
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            text-align: center;
+            animation: neonSlowPulse 3.6s ease-in-out infinite;
+        }
     </style>
 </head>
 <body>
 
     <!-- ================= INITIAL SIGN-IN / PIN SCREEN ================= -->
-    <div id="signInScreen" class="signin-overlay">
+    <div id="signInScreen" class="signin-overlay flex-col gap-4">
+        
+        <!-- Top Neon Pulsing Creator Branding -->
+        <div class="neon-brand-title text-xl sm:text-3xl select-none px-4 py-1">
+            MADE BY AQIB
+        </div>
+
         <div id="signInBox" class="signin-terminal-box">
             
             <!-- Top Blue Header Bar: RESTAURANT + Masked PIN Dots -->
