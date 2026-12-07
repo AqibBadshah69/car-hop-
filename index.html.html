@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant POS Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: #111317;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* POS Screen Container */
+        .pos-screen {
+            width: 100%;
+            height: 100%;
+            max-width: 100vw;
+            max-height: 100vh;
+            background-color: #f4f5f7;
+            display: flex;
+            flex-direction: row;
+            border: 2px solid #222;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+        }
+
+        /* Glossy 3D Tactile Button Base */
+        .pos-btn {
+            position: relative;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.55);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.55),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.35),
+                0 2px 3px rgba(0, 0, 0, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 700;
+            line-height: 1.2;
+            padding: 6px 8px;
+            cursor: pointer;
+            transition: transform 0.06s ease, filter 0.1s ease;
+            overflow: hidden;
+        }
+
+        /* Large Touch-Friendly Menu Item Button */
+        .menu-item-btn {
+            min-height: 58px;
+            font-size: 14px;
+            letter-spacing: -0.1px;
+            padding: 8px 6px;
+        }
+
+        @media (min-width: 1280px) {
+            .menu-item-btn {
+                min-height: 62px;
+                font-size: 15px;
+            }
+        }
+
+        /* Glossy Top Highlight Overlay */
+        .pos-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 46%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.06) 100%);
+            border-radius: 7px 7px 2px 2px;
+            pointer-events: none;
+        }
+
+        .pos-btn:active {
+            transform: scale(0.97);
+            filter: brightness(0.92);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Button Color Themes matching the photo */
+        .btn-blue {
+            background: linear-gradient(180deg, #276ee0 0%, #1557c0 55%, #0e439c 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-teal {
+            background: linear-gradient(180deg, #269c96 0%, #1e827d 55%, #15635f 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, #3ec23e 0%, #2ea42e 55%, #207d20 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-green-darktext {
+            background: linear-gradient(180deg, #48c936 0%, #38a828 55%, #28821b 100%);
+            color: #111111;
+        }
+
+        .btn-purple {
+            background: linear-gradient(180deg, #b073e3 0%, #9b59d0 55%, #7c3eb0 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+        }
+
+        .btn-red {
+            background: linear-gradient(180deg, #ea4c3b 0%, #d93626 55%, #b32416 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-orange-red {
+            background: linear-gradient(180deg, #eb573d 0%, #d94126 55%, #b32d15 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-tan-gold {
+            background: linear-gradient(180deg, #e5cf93 0%, #d8be7a 55%, #bfa25a 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+        }
+
+        .btn-cream {
+            background: linear-gradient(180deg, #f3e4b8 0%, #e8d59e 55%, #d1bc7e 100%);
+            color: #111111;
+        }
+
+        .btn-yellow {
+            background: linear-gradient(180deg, #f5ea42 0%, #e5d825 55%, #c9bc14 100%);
+            color: #111111;
+        }
+
+        .btn-pale-yellow {
+            background: linear-gradient(180deg, #faf387 0%, #f2ea6b 55%, #d9d04c 100%);
+            color: #111111;
+        }
+
+        .btn-white {
+            background: linear-gradient(180deg, #ffffff 0%, #ebebeb 55%, #d4d4d4 100%);
+            color: #111111;
+        }
+
+        .btn-cyan {
+            background: linear-gradient(180deg, #73e3f5 0%, #4dd2e8 55%, #2bb5cc 100%);
+            color: #111111;
+        }
+
+        .btn-orange-brown {
+            background: linear-gradient(180deg, #de713e 0%, #c85a28 55%, #a34317 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-pink {
+            background: linear-gradient(180deg, #ed91e6 0%, #e070d8 55%, #c250ba 100%);
+            color: #111111;
+        }
+
+        .btn-bronze {
+            background: linear-gradient(180deg, #a6713f 0%, #8c5a2b 55%, #6e431b 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Warm Combo Brown/Tan Gradient matching second photo */
+        .btn-combo-brown {
+            background: linear-gradient(180deg, #c77b30 0%, #a8601c 55%, #85470e 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Rust / Maroon Brown for Coke & Sprite Cans matching photo 4 */
+        .btn-rust-brown {
+            background: linear-gradient(180deg, #b54531 0%, #993422 55%, #782314 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Dark Slate / Charcoal for Regular Peach, Ice Tea & Mint Margarita */
+        .btn-dark-slate {
+            background: linear-gradient(180deg, #525866 0%, #3d424d 55%, #2b2f38 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Section Header Bar */
+        .section-header {
+            background: linear-gradient(180deg, #f2f2f2 0%, #dcdcdc 100%);
+            border: 1px solid #b5b5b5;
+            border-radius: 4px;
+            color: #111111;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 5px 8px;
+            line-height: 1.2;
+        }
+
+        /* Green Sub-Header Bar for Shakes */
+        .section-header-green {
+            background: linear-gradient(180deg, #32d615 0%, #24b30b 55%, #198c04 100%);
+            border: 1px solid #126602;
+            border-radius: 4px;
+            color: #111111;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-align: center;
+            padding: 4px 8px;
+            line-height: 1.2;
+        }
+
+        /* Red Header Bar for Combo Mode */
+        .section-header-red {
+            background: linear-gradient(180deg, #c92a2a 0%, #a61e1e 55%, #821414 100%);
+            border: 1px solid #5e0c0c;
+            border-radius: 4px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 5px 8px;
+            line-height: 1.2;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Status Banner Top Left */
+        .status-banner {
+            background: linear-gradient(180deg, #ede334 0%, #e2d828 50%, #cfc419 100%);
+            border-bottom: 1px solid #8a8310;
+            color: #111111;
+            font-weight: 800;
+            text-align: center;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        /* Custom Scrollbar for Order Receipt & Menu Grids */
+        .receipt-scroll::-webkit-scrollbar,
+        .menu-scroll::-webkit-scrollbar {
+            width: 7px;
+        }
+        .receipt-scroll::-webkit-scrollbar-track,
+        .menu-scroll::-webkit-scrollbar-track {
+            background: #e2e4e8;
+            border-radius: 4px;
+        }
+        .receipt-scroll::-webkit-scrollbar-thumb,
+        .menu-scroll::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 4px;
+        }
+        .receipt-scroll::-webkit-scrollbar-thumb:hover,
+        .menu-scroll::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+
+        /* ================= SIGN-IN / LOCK SCREEN STYLES (Photo 5) ================= */
+        .signin-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: radial-gradient(circle at center, #132238 0%, #090e17 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .signin-terminal-box {
+            width: 100%;
+            max-width: 820px;
+            background-color: #0d131d;
+            border: 3px solid #283548;
+            border-radius: 10px;
+            padding: 14px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .signin-header-bar {
+            background: linear-gradient(180deg, #0b6ef5 0%, #0055d4 55%, #0041a8 100%);
+            border: 1px solid #4da3ff;
+            border-radius: 5px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #ffffff;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 2px 5px rgba(0, 0, 0, 0.4);
+        }
+
+        .signin-key-btn {
+            background: linear-gradient(180deg, #f3f5f8 0%, #e1e5ec 55%, #cfd5df 100%);
+            border: 1px solid #8c96a6;
+            border-radius: 8px;
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.9),
+                inset 0 -3px 5px rgba(0, 0, 0, 0.2),
+                0 3px 5px rgba(0, 0, 0, 0.35);
+            color: #3b4252;
+            font-weight: 800;
+            font-size: 24px;
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.06s ease, filter 0.1s ease;
+        }
+
+        .signin-key-btn:active {
+            transform: scale(0.97);
+            filter: brightness(0.92);
+        }
+
+        .signin-green-btn {
+            background: linear-gradient(180deg, #10c910 0%, #00a300 55%, #007d00 100%);
+            border: 2px solid #4ce64c;
+            border-radius: 10px;
+            box-shadow:
+                inset 0 2px 3px rgba(255, 255, 255, 0.5),
+                inset 0 -4px 8px rgba(0, 0, 0, 0.35),
+                0 4px 8px rgba(0, 0, 0, 0.45);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 32px;
+            text-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 16px;
+            cursor: pointer;
+            transition: transform 0.06s ease, filter 0.1s ease;
+        }
+
+        .signin-green-btn:active {
+            transform: scale(0.98);
+            filter: brightness(0.92);
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        .shake-anim {
+            animation: shakeError 0.38s ease-in-out;
+        }
+
+        /* Responsive adjustments for smaller screens */
+        @media (max-width: 900px) {
+            body {
+                overflow: auto;
+                height: auto;
+                min-height: 100vh;
+            }
+            .pos-screen {
+                flex-direction: column;
+                height: auto;
+                max-height: none;
+            }
+            .left-panel {
+                width: 100% !important;
+                min-height: 300px;
+            }
+            .right-panel {
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= INITIAL SIGN-IN / PIN SCREEN (Photo 5) ================= -->
+    <div id="signInScreen" class="signin-overlay">
+        <div id="signInBox" class="signin-terminal-box">
+            
+            <!-- Top Blue Header Bar: RESTAURANT + Masked PIN / Declined Status -->
+            <div class="signin-header-bar">
+                <span class="w-28 text-left text-xs sm:text-sm font-bold tracking-wider opacity-90" id="pinMaskedDisplay">PIN: ____</span>
+                <span class="text-lg sm:text-2xl font-extrabold tracking-wide uppercase text-center">RESTAURANT</span>
+                <span class="w-28 text-right text-xs sm:text-sm font-extrabold" id="pinStatusBadge">ENTER PIN</span>
+            </div>
+
+            <!-- Declined Error Alert Strip (Hidden until wrong PIN is submitted) -->
+            <div id="declinedAlert" class="hidden bg-red-600 border-2 border-red-300 text-white text-center font-extrabold py-2 px-3 rounded text-sm sm:text-base tracking-wider shadow-lg">
+                DECLINED — INVALID PIN! PLEASE TRY AGAIN
+            </div>
+
+            <!-- Main Keypad + Tall Green Sign In Button Grid -->
+            <div class="grid grid-cols-12 gap-2.5">
+                
+                <!-- Left 3x4 Silver Keypad (7 columns) -->
+                <div class="col-span-12 sm:col-span-7 grid grid-cols-3 gap-2">
+                    <button onclick="pressSignInDigit('7')" class="signin-key-btn">7</button>
+                    <button onclick="pressSignInDigit('8')" class="signin-key-btn">8</button>
+                    <button onclick="pressSignInDigit('9')" class="signin-key-btn">9</button>
+
+                    <button onclick="pressSignInDigit('4')" class="signin-key-btn">4</button>
+                    <button onclick="pressSignInDigit('5')" class="signin-key-btn">5</button>
+                    <button onclick="pressSignInDigit('6')" class="signin-key-btn">6</button>
+
+                    <button onclick="pressSignInDigit('1')" class="signin-key-btn">1</button>
+                    <button onclick="pressSignInDigit('2')" class="signin-key-btn">2</button>
+                    <button onclick="pressSignInDigit('3')" class="signin-key-btn">3</button>
+
+                    <button onclick="clearSignInPin()" class="signin-key-btn col-span-2 !text-lg sm:!text-xl">Clear</button>
+                    <button onclick="pressSignInDigit('0')" class="signin-key-btn">0</button>
+                </div>
+
+                <!-- Right Tall Green Sign In Button (5 columns) -->
+                <button onclick="submitSignInPin()" class="signin-green-btn col-span-12 sm:col-span-5 min-h-[140px] sm:min-h-[336px]">
+                    <span class="h-6"></span>
+                    <span>Sign In</span>
+                    <!-- Cashier / User Badge with Green Checkmark Icon matching Photo 5 -->
+                    <div class="bg-white/95 rounded-full p-1.5 shadow-md flex items-center justify-center">
+                        <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+                            <!-- Cashier Avatar -->
+                            <circle cx="14" cy="11" r="5" fill="#f4b488" stroke="#333" stroke-width="1.2"/>
+                            <path d="M9 10 C9 6, 19 6, 19 10" fill="#4a3525"/>
+                            <path d="M6 27 C6 20, 22 20, 22 27 Z" fill="#1565c0" stroke="#0d47a1" stroke-width="1.2"/>
+                            <!-- Checkmark Circle -->
+                            <circle cx="25" cy="23" r="8" fill="#ffffff" stroke="#2e7d32" stroke-width="1.8"/>
+                            <path d="M21.5 23 L24 25.8 L29 20" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN POS TERMINAL SCREEN (Hidden until PIN 5471 Sign In) ================= -->
+    <div id="mainPosScreen" class="pos-screen hidden">
+        <!-- ================= LEFT PANEL (~29% WIDTH) ================= -->
+        <div class="left-panel w-[29%] h-full bg-[#e6e6e2] border-r-2 border-[#7a7a76] flex flex-col p-2 gap-1.5">
+            
+            <!-- Top Yellow Status Banner -->
+            <div id="statusBanner" class="status-banner py-2.5 px-2 text-sm sm:text-base rounded-t-sm shadow-sm">
+                Ready For Your Next Entry
+            </div>
+
+            <!-- Blue-Grey Info Strip -->
+            <div class="h-8 bg-[#b8c6cf] border border-[#8e9ca6] flex items-center justify-between px-2.5 text-xs font-bold text-[#1e293b]">
+                <span id="orderNumberDisplay">Order #1001</span>
+                <span id="clockDisplay">02:25 AM</span>
+            </div>
+
+            <!-- Order Header Grid (2 empty top cells + Carhop Regular) -->
+            <div class="border border-[#555555] bg-[#e2e2de]">
+                <div class="grid grid-cols-3">
+                    <div class="h-8 border-r border-[#555555] flex items-center justify-center text-xs font-bold text-gray-700" id="customerCell"></div>
+                    <div class="h-8 border-r border-[#555555] flex flex-col items-center justify-center leading-tight text-xs font-extrabold text-[#222]">
+                        <span>Carhop</span>
+                        <span>Regular</span>
+                    </div>
+                    <div class="h-8 flex items-center justify-center text-xs font-bold text-gray-700" id="orderTypeCell"></div>
+                </div>
+            </div>
+
+            <!-- Main Crisp White Receipt / Order Items Box -->
+            <div class="flex-1 bg-white border border-[#555555] flex flex-col overflow-hidden relative shadow-inner">
+                <!-- Receipt Items List -->
+                <div id="receiptList" class="flex-1 overflow-y-auto receipt-scroll p-2 space-y-1.5 text-xs sm:text-sm font-bold text-[#111]">
+                    <!-- Items dynamically added here -->
+                </div>
+
+                <!-- Subtotal / Tax / Total Footer inside Receipt Area -->
+                <div id="receiptTotals" class="hidden border-t-2 border-[#888] bg-[#f1f3f5] px-3 py-2 text-xs font-extrabold text-[#111]">
+                    <div class="flex justify-between text-gray-700">
+                        <span>Items: <span id="itemCountText">0</span></span>
+                        <span>Subtotal: Rs. <span id="subtotalText">0</span></span>
+                    </div>
+                    <div class="flex justify-between text-gray-600 mt-0.5">
+                        <span>GST (0%):</span>
+                        <span>Rs. <span id="taxText">0</span></span>
+                    </div>
+                    <div class="flex justify-between text-base text-[#0e439c] mt-1 pt-1 border-t border-[#bbb]">
+                        <span>TOTAL DUE:</span>
+                        <span>Rs. <span id="totalText">0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Status / Summary Box -->
+            <div class="h-14 bg-[#dcdcd8] border border-[#555555] px-3 py-1.5 flex items-center justify-between text-xs font-bold text-[#333]">
+                <span id="bottomLeftNote">Tap any item on the right to start order</span>
+                <span id="selectedIndicator" class="text-[#1557c0]"></span>
+            </div>
+
+        </div>
+
+        <!-- ================= RIGHT PANEL (~71% WIDTH) ================= -->
+        <div class="right-panel w-[71%] h-full bg-[#ffffff] flex flex-col p-2 gap-2 overflow-hidden">
+            
+            <!-- TOP MENU COLUMNS (ALACARTE BURGERS & ALACARTE CHICKEN) -->
+            <div id="twoColumnMenuContainer" class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-h-0">
+                
+                <!-- MIDDLE COLUMN: BURGERS -->
+                <div class="flex flex-col h-full min-h-0 bg-[#f9fafb] border border-gray-300 rounded-md p-1.5">
+                    <div id="leftMenuHeader" class="section-header mb-1.5 shrink-0">ALACARTE BURGERS</div>
+                    <div id="burgersGrid" class="flex-1 overflow-y-auto menu-scroll pr-1 grid grid-cols-3 gap-2 content-start">
+                        <!-- Generated via JS for large, bold, clear buttons -->
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: CHICKEN -->
+                <div class="flex flex-col h-full min-h-0 bg-[#f9fafb] border border-gray-300 rounded-md p-1.5">
+                    <div id="rightMenuHeader" class="section-header mb-1.5 shrink-0">ALACARTE CHICKEN</div>
+                    <div class="flex-1 overflow-y-auto menu-scroll pr-1 flex flex-col gap-2">
+                        <!-- Menu Grid (3-column grid) -->
+                        <div id="chickenGrid" class="grid grid-cols-3 gap-2 content-start">
+                            <!-- Generated via JS for large, bold, clear buttons -->
+                        </div>
+                        <!-- Bottom Row: 4 Category Sub-buttons (Dynamically switched between Alacarte & Combo) -->
+                        <div id="categoryNavRow" class="grid grid-cols-4 gap-2 pt-1 mt-auto">
+                            <button onclick="switchCategory('Alacarte')" class="pos-btn btn-white min-h-[52px] text-xs sm:text-[13px] font-extrabold">Alacarte</button>
+                            <button onclick="switchCategory('Combo')" class="pos-btn btn-cyan min-h-[52px] text-xs sm:text-[13px] font-extrabold">Combo</button>
+                            <button onclick="switchCategory('Marketing Menu')" class="pos-btn btn-orange-brown min-h-[52px] text-xs sm:text-[13px] font-extrabold">Marketing Menu</button>
+                            <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink min-h-[52px] text-xs sm:text-[13px] font-extrabold">Bevg/Side Items</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- MARKETING MENU FULL-WIDTH VIEW (Hidden by default, shown on 'Marketing Menu' click) -->
+            <div id="marketingMenuContainer" class="hidden flex-1 flex-col min-h-0 bg-[#181a1f] border border-gray-400 rounded-md p-2 overflow-y-auto menu-scroll gap-2.5">
+                
+                <!-- Section 1: MARKETING DEALS -->
+                <div class="flex flex-col gap-1.5">
+                    <div class="section-header !normal-case">MARKETING DEALS</div>
+                    <div id="marketingDealsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+                </div>
+
+                <!-- Section 2: Promotions -->
+                <div class="flex flex-col gap-1.5">
+                    <div class="section-header !normal-case">Promotions</div>
+                    <div id="promotionsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+                </div>
+
+                <!-- Section 3: Star Saver DEALS -->
+                <div class="flex flex-col gap-1.5">
+                    <div class="section-header !normal-case">Star Saver DEALS</div>
+                    <div id="starSaverGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+                </div>
+
+                <!-- Bottom Right Navigation Buttons (Alacart Menu & Bevg/Side Items) -->
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 mt-auto pt-2">
+                    <div class="hidden sm:block sm:col-span-4"></div>
+                    <button onclick="switchCategory('Alacarte')" class="pos-btn btn-combo-brown min-h-[54px] text-xs sm:text-[13px] font-extrabold">Alacart Menu</button>
+                    <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink min-h-[54px] text-xs sm:text-[13px] font-extrabold">Bevg/Side Items</button>
+                </div>
+
+            </div>
+
+            <!-- BEVERAGES & SIDE ITEMS FULL VIEW (Hidden by default, shown on 'Bevg/Side Items' click) -->
+            <div id="bevgMenuContainer" class="hidden flex-1 flex-col sm:flex-row gap-2.5 min-h-0 bg-[#181a1f] border border-gray-400 rounded-md p-2 overflow-hidden">
+                
+                <!-- LEFT COLUMN (~66%): BEVERAGES -->
+                <div class="w-full sm:w-[66%] flex flex-col h-full min-h-0 bg-[#20232a] border border-gray-600 rounded-md p-1.5">
+                    <div class="section-header mb-1.5 shrink-0">BEVERAGES</div>
+                    <div class="flex-1 overflow-y-auto menu-scroll pr-1 flex flex-col gap-2">
+                        <!-- Top Drinks & Coffees/Cans Grid (4 columns) -->
+                        <div id="beveragesTopGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 content-start"></div>
+                        
+                        <!-- Green Sub-Header: Shakes -->
+                        <div class="section-header-green shrink-0">Shakes</div>
+                        
+                        <!-- Bottom Shakes, Ice Teas & Milo Grid (4 columns) -->
+                        <div id="beveragesShakesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 content-start"></div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN (~34%): SIDE ITEMS -->
+                <div class="w-full sm:w-[34%] flex flex-col h-full min-h-0 bg-[#20232a] border border-gray-600 rounded-md p-1.5">
+                    <div class="section-header mb-1.5 shrink-0">SIDE ITEMS</div>
+                    <div class="flex-1 overflow-y-auto menu-scroll pr-1 flex flex-col gap-2">
+                        <!-- Side Items Grid (2 columns) -->
+                        <div id="sideItemsGrid" class="grid grid-cols-2 gap-2 content-start"></div>
+                        
+                        <!-- Bottom Right Alacarte Menu Button -->
+                        <div class="grid grid-cols-2 gap-2 pt-2 mt-auto">
+                            <div></div>
+                            <button onclick="switchCategory('Alacarte')" class="pos-btn btn-combo-brown min-h-[54px] text-xs sm:text-[13px] font-extrabold">Alacarte Menu</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BOTTOM FUNCTIONS SECTION -->
+            <div class="flex flex-col gap-1.5 pt-0.5 shrink-0">
+                <div class="section-header">FUNCTIONS</div>
+                
+                <!-- Functions Row 1 (Dynamically rendered to support blank Modify slot in Bevg view) -->
+                <div id="functionsRow1" class="grid grid-cols-12 gap-1.5 h-12 sm:h-[52px]">
+                    <button onclick="handleFunction('Add Customer')" class="pos-btn btn-blue col-span-2 text-xs sm:text-[13px]">Add Customer</button>
+                    <button id="modifyBtn" onclick="handleFunction('Modify')" class="pos-btn btn-tan-gold col-span-3 text-xs sm:text-sm">Modify</button>
+                    <button onclick="handleFunction('Add')" class="pos-btn btn-cream col-span-1 text-xs sm:text-sm">Add</button>
+                    <button onclick="handleFunction('Less')" class="pos-btn btn-yellow col-span-1 text-xs sm:text-sm">Less</button>
+                    <button onclick="handleFunction('Void')" class="pos-btn btn-red col-span-3 text-xs sm:text-sm">Void</button>
+                    <button onclick="handleFunction('Enter')" class="pos-btn btn-green-darktext col-span-1 text-xs sm:text-[13px]">Enter</button>
+                    <button onclick="handleFunction('Clear')" class="pos-btn btn-yellow col-span-1 text-xs sm:text-[13px]">Clear</button>
+                </div>
+
+                <!-- Functions Row 2 (Dynamically adapts between Alacarte and Combo/Marketing layout) -->
+                <div id="functionsRow2" class="grid grid-cols-12 gap-1.5 h-12 sm:h-[52px]">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= NUM PAD MODAL ================= -->
+    <div id="posModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-[#e6e6e2] border-2 border-[#333] rounded-lg shadow-2xl w-full max-w-xs overflow-hidden">
+            <div class="status-banner py-2 px-3 flex justify-between items-center text-sm">
+                <span id="modalTitle">POS Numeric Keypad</span>
+                <button onclick="closeModal()" class="bg-red-600 text-white px-2 py-0.5 rounded text-xs font-bold">X</button>
+            </div>
+            <div class="p-3">
+                <input id="modalInput" type="text" readonly class="w-full bg-white border-2 border-[#555] rounded px-3 py-2 text-right text-xl font-extrabold text-[#111] mb-3" value="0">
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="numPress('7')" class="pos-btn btn-white h-11 text-base">7</button>
+                    <button onclick="numPress('8')" class="pos-btn btn-white h-11 text-base">8</button>
+                    <button onclick="numPress('9')" class="pos-btn btn-white h-11 text-base">9</button>
+                    <button onclick="numPress('4')" class="pos-btn btn-white h-11 text-base">4</button>
+                    <button onclick="numPress('5')" class="pos-btn btn-white h-11 text-base">5</button>
+                    <button onclick="numPress('6')" class="pos-btn btn-white h-11 text-base">6</button>
+                    <button onclick="numPress('1')" class="pos-btn btn-white h-11 text-base">1</button>
+                    <button onclick="numPress('2')" class="pos-btn btn-white h-11 text-base">2</button>
+                    <button onclick="numPress('3')" class="pos-btn btn-white h-11 text-base">3</button>
+                    <button onclick="numClear()" class="pos-btn btn-yellow h-11 text-sm">Clear</button>
+                    <button onclick="numPress('0')" class="pos-btn btn-white h-11 text-base">0</button>
+                    <button onclick="numEnter()" class="pos-btn btn-green-darktext h-11 text-sm">Enter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= MENU DATA: ALACARTE (Photo 1) =================
+        const alacarteBurgerItems = [
+            // Row 1
+            { name: "Famous Star W Ch", color: "btn-blue", price: 650 },
+            { name: "Super Star Ch", color: "btn-blue", price: 850 },
+            { name: "Mush Swis Burg", color: "btn-blue", price: 750 },
+            // Row 2
+            { name: "Steak Loader", color: "btn-blue", price: 590 },
+            { name: "Big Burger", color: "btn-blue", price: 620 },
+            { name: "Jalp Burger", color: "btn-blue", price: 640 },
+            // Row 3
+            { name: "Angus Mushroom", color: "btn-blue", price: 950 },
+            { name: "Angus Jalapeno", color: "btn-blue", price: 950 },
+            { name: "Philly Steak Ang", color: "btn-blue", price: 990 },
+            // Row 4
+            { name: "Angus Classic", color: "btn-blue", price: 890 },
+            { name: "Low Carb Angus", color: "btn-blue", price: 870 },
+            { name: "Ang Steak Loader", color: "btn-blue", price: 790 },
+            // Row 5
+            { name: "Dbl Philly Chz", color: "btn-blue", price: 1050 },
+            { name: "Dbl Fam Star", color: "btn-blue", price: 890 },
+            { name: "Dbl Big Burger", color: "btn-blue", price: 820 },
+            // Row 6
+            { name: "Dbl Mush Swiss", color: "btn-blue", price: 920 },
+            { name: "Dbl Jalp Burger", color: "btn-blue", price: 840 },
+            { name: "Dbl Angus Class", color: "btn-blue", price: 1150 },
+            // Row 7
+            { name: "Dbl Angus Jalp", color: "btn-blue", price: 1190 },
+            { name: "Dbl Angus Mush", color: "btn-blue", price: 1190 },
+            { name: "Dbl Angus LC", color: "btn-blue", price: 1120 },
+            // Row 8
+            { name: "Chz Steak Burger", color: "btn-blue", price: 720 },
+            { name: "DBLChz SteK Burg", color: "btn-blue", price: 920 },
+            { name: "Dbl Steak Load", color: "btn-blue", price: 760 },
+            // Row 9
+            { name: "Kids Chk Tend Sa", color: "btn-green", price: 450 },
+            { name: "Kids Chk Jr Sand", color: "btn-green", price: 420 },
+            { name: "Fam Star PrathaW", color: "btn-blue", price: 580 },
+            // Row 10
+            { name: "Kids Tend Wrap", color: "btn-green", price: 430 },
+            { name: "Kids 2HB Chk Ten", color: "btn-green", price: 460 },
+            { name: "Free 2Pc Chk Ten", color: "btn-purple", price: 0 },
+            // Row 11
+            { name: "HD HM Wraptor", color: "btn-purple", price: 540 },
+            { name: "HD BBQ Wraptor", color: "btn-purple", price: 540 },
+            { name: "Discounts", color: "btn-purple", price: -100 }
+        ];
+
+        const alacarteChickenItems = [
+            // Row 1
+            { name: "Grilled Chk", color: "btn-teal", price: 620 },
+            { name: "Jalapeno Chk", color: "btn-teal", price: 640 },
+            { name: "Chk Fillet", color: "btn-teal", price: 590 },
+            // Row 2
+            { name: "S.3PC Chk Tendrs", color: "btn-teal", price: 550 },
+            { name: "SuperStar Chk", color: "btn-teal", price: 780 },
+            { name: "Grill Chk Junior", color: "btn-teal", price: 450 },
+            // Row 3
+            { name: "Golden Chk 9 pc", color: "btn-teal", price: 1450 },
+            { name: "Chk Loader", color: "btn-teal", price: 490 },
+            { name: "3PC Chk Tendrs", color: "btn-teal", price: 520 },
+            // Row 4
+            { name: "M&S Chk Sand", color: "btn-teal", price: 680 },
+            { name: "5PC Chk Tendrs", color: "btn-teal", price: 790 },
+            { name: "S.5PC Chk Tendrs", color: "btn-teal", price: 820 },
+            // Row 5
+            { name: "Jalp Crispy Chk", color: "btn-teal", price: 650 },
+            { name: "Crispy Chk", color: "btn-teal", price: 610 },
+            { name: "Buff Jalp C.Chk", color: "btn-teal", price: 670 },
+            // Row 6
+            { name: "Dbl Chk Fillet", color: "btn-teal", price: 790 },
+            { name: "Dbl M&S Chk", color: "btn-teal", price: 860 },
+            { name: "Dbl Grill Chk", color: "btn-teal", price: 820 },
+            // Row 7
+            { name: "Dbl Grill Chk Ju", color: "btn-teal", price: 640 },
+            { name: "Dbl Jalp Chk", color: "btn-teal", price: 840 },
+            { name: "Dbl Chk Crispy S", color: "btn-teal", price: 830 },
+            // Row 8
+            { name: "Honey M Wraptor", color: "btn-purple", price: 520 },
+            { name: "Jalapeno Wrapter", color: "btn-purple", price: 520 },
+            { name: "Santa Fe Wraptor", color: "btn-purple", price: 540 },
+            // Row 9
+            { name: "Grilled Wrapter", color: "btn-purple", price: 510 },
+            { name: "Free C.Chk Sand", color: "btn-purple", price: 0 },
+            { name: "5Pcs Churros W C", color: "btn-purple", price: 390 },
+            // Row 10 (Left slot intentionally blank like screenshot)
+            { name: "", empty: true },
+            { name: "Jalp C.Chk PW", color: "btn-teal", price: 560 },
+            { name: "Q-OIL Meal Key", color: "btn-orange-red", price: 250 }
+        ];
+
+        // ================= MENU DATA: COMBO (Photo 2) =================
+        const comboBurgerItems = [
+            // Row 1
+            { name: "Famous Star W Ch", color: "btn-combo-brown", price: 950, isCombo: true },
+            { name: "Super Star Ch", color: "btn-combo-brown", price: 1150, isCombo: true },
+            { name: "Mush Swis Burg", color: "btn-combo-brown", price: 1050, isCombo: true },
+            // Row 2
+            { name: "Steak Loader", color: "btn-combo-brown", price: 890, isCombo: true },
+            { name: "Big Burger", color: "btn-combo-brown", price: 920, isCombo: true },
+            { name: "Jalp Burger", color: "btn-combo-brown", price: 940, isCombo: true },
+            // Row 3
+            { name: "Angus Mushroom", color: "btn-combo-brown", price: 1250, isCombo: true },
+            { name: "Angus Jalapeno", color: "btn-combo-brown", price: 1250, isCombo: true },
+            { name: "Philly Steak Ang", color: "btn-combo-brown", price: 1290, isCombo: true },
+            // Row 4
+            { name: "Angus Classic", color: "btn-combo-brown", price: 1190, isCombo: true },
+            { name: "Low Carb Angus", color: "btn-combo-brown", price: 1170, isCombo: true },
+            { name: "Ang Steak Loader", color: "btn-combo-brown", price: 1090, isCombo: true },
+            // Row 5
+            { name: "Dbl Philly Chz", color: "btn-combo-brown", price: 1350, isCombo: true },
+            { name: "Dbl Fam Star", color: "btn-combo-brown", price: 1190, isCombo: true },
+            { name: "Dbl Big Burger", color: "btn-combo-brown", price: 1120, isCombo: true },
+            // Row 6
+            { name: "Dbl Mush Swiss", color: "btn-combo-brown", price: 1220, isCombo: true },
+            { name: "Dbl Jalp Burger", color: "btn-combo-brown", price: 1140, isCombo: true },
+            { name: "Dbl Angus Class", color: "btn-combo-brown", price: 1450, isCombo: true },
+            // Row 7
+            { name: "Dbl Angus Jalp", color: "btn-combo-brown", price: 1490, isCombo: true },
+            { name: "Dbl Angus Mush", color: "btn-combo-brown", price: 1490, isCombo: true },
+            { name: "Dbl Angus LC", color: "btn-combo-brown", price: 1420, isCombo: true },
+            // Row 8
+            { name: "Chz Steak Burger", color: "btn-combo-brown", price: 1020, isCombo: true },
+            { name: "DBL Chz Stk Bur", color: "btn-combo-brown", price: 1220, isCombo: true },
+            { name: "Dbl Steak Load H", color: "btn-combo-brown", price: 1060, isCombo: true },
+            // Row 9
+            { name: "Fam Star PrathaW", color: "btn-combo-brown", price: 880, isCombo: true }
+        ];
+
+        const comboChickenItems = [
+            // Row 1 (Warm Brown/Tan)
+            { name: "Grilled Chk", color: "btn-combo-brown", price: 920, isCombo: true },
+            { name: "Jalapeno Chk", color: "btn-combo-brown", price: 940, isCombo: true },
+            { name: "Chk Fillet", color: "btn-combo-brown", price: 890, isCombo: true },
+            // Row 2 (Warm Brown/Tan)
+            { name: "S.3PC Chk Tendrs", color: "btn-combo-brown", price: 850, isCombo: true },
+            { name: "SuperStar Chk", color: "btn-combo-brown", price: 1080, isCombo: true },
+            { name: "Grill Chk Junior", color: "btn-combo-brown", price: 750, isCombo: true },
+            // Row 3 (Warm Brown/Tan)
+            { name: "Golden Chk 9 pc", color: "btn-combo-brown", price: 1750, isCombo: true },
+            { name: "Jalp Crispy Chk", color: "btn-combo-brown", price: 950, isCombo: true },
+            { name: "Buff Jalp C.Chk", color: "btn-combo-brown", price: 970, isCombo: true },
+            // Row 4 (Teal)
+            { name: "M&S Chk Sand", color: "btn-teal", price: 980, isCombo: true },
+            { name: "5PC Chk Tendrs", color: "btn-teal", price: 1090, isCombo: true },
+            { name: "S.5PC Chk Tendrs", color: "btn-teal", price: 1120, isCombo: true },
+            // Row 5 (Teal)
+            { name: "Chk Crispy", color: "btn-teal", price: 910, isCombo: true },
+            { name: "Chk Loader", color: "btn-teal", price: 790, isCombo: true },
+            { name: "3PC Chk Tendrs", color: "btn-teal", price: 820, isCombo: true },
+            // Row 6 (Teal)
+            { name: "Dbl Grill Chk Ju", color: "btn-teal", price: 940, isCombo: true },
+            { name: "Dbl M&S Chk", color: "btn-teal", price: 1160, isCombo: true },
+            { name: "Dbl Grill Chk", color: "btn-teal", price: 1120, isCombo: true },
+            // Row 7 (Teal)
+            { name: "Dbl Chk Fillet", color: "btn-teal", price: 1090, isCombo: true },
+            { name: "Dbl Jalp Chk", color: "btn-teal", price: 1140, isCombo: true },
+            { name: "Dbl Chk Crispy S", color: "btn-teal", price: 1130, isCombo: true },
+            // Row 8 (Purple)
+            { name: "Jalapeno Wraptor", color: "btn-purple", price: 820, isCombo: true },
+            { name: "Santa Fe Wraptor", color: "btn-purple", price: 840, isCombo: true },
+            { name: "Honey M Wraptor", color: "btn-purple", price: 820, isCombo: true },
+            // Row 9 (Purple + Brown, 2 items matching photo 2)
+            { name: "Grill Wraptor", color: "btn-purple", price: 810, isCombo: true },
+            { name: "Jalp C.Chk PW", color: "btn-combo-brown", price: 860, isCombo: true },
+            { name: "", empty: true },
+            // Row 10 (Purple, 2 items matching photo 2)
+            { name: "HD HM Wraptor", color: "btn-purple", price: 840, isCombo: true },
+            { name: "HD BBQ Wraptor", color: "btn-purple", price: 840, isCombo: true },
+            { name: "", empty: true }
+        ];
+
+        // ================= MENU DATA: MARKETING MENU (Photo 3) =================
+        const marketingDealsItems = [
+            // Row 1
+            { name: "Carefour Vou 666", color: "btn-green", price: 666 },
+            { name: "Alfalah Voucher", color: "btn-purple", price: 750 },
+            { name: "week days deal", color: "btn-purple", price: 690 },
+            { name: "Bacha party 1199", color: "btn-purple", price: 1199 },
+            { name: "Bacha party 499", color: "btn-purple", price: 499 },
+            { name: "Total Parco Vou", color: "btn-purple", price: 650 },
+            // Row 2
+            { name: "Dolmen Deal", color: "btn-purple", price: 790 },
+            { name: "Zic Voucher", color: "btn-purple", price: 650 },
+            { name: "Bogo Liv Deal", color: "btn-blue", price: 850 },
+            { name: "Hascol Deal", color: "btn-blue", price: 690 },
+            { name: "F Promo RegDrink", color: "btn-blue", price: 550 },
+            { name: "Coffee Deal", color: "btn-blue", price: 390 },
+            // Row 3
+            { name: "Free Meal", color: "btn-blue", price: 0 },
+            { name: "Coke Del Deal", color: "btn-blue", price: 620 },
+            { name: "Gym Khana", color: "btn-blue", price: 890 },
+            { name: "Golootlo Grill J", color: "btn-blue", price: 450 },
+            { name: "Golootlo Crispy", color: "btn-blue", price: 499 },
+            { name: "", empty: true },
+            // Row 4
+            { name: "Onderland Vouch", color: "btn-blue", price: 750 },
+            { name: "Breakfast Deal", color: "btn-blue", price: 450 },
+            { name: "", empty: true },
+            { name: "Minni Minors D1", color: "btn-blue", price: 590 },
+            { name: "Minni Minors D2", color: "btn-blue", price: 690 },
+            { name: "", empty: true }
+        ];
+
+        const promotionsItems = [
+            { name: "Monday BOGO", color: "btn-yellow", price: 850 },
+            { name: "Tuesday BOGO", color: "btn-yellow", price: 850 },
+            { name: "Wednesday BOGO", color: "btn-yellow", price: 850 },
+            { name: "Winter Offer", color: "btn-yellow", price: 790 },
+            { name: "Coco Shake Deal", color: "btn-yellow", price: 550 },
+            { name: "Golootlo 199", color: "btn-combo-brown", price: 199 }
+        ];
+
+        const starSaverItems = [
+            // Row 1
+            { name: "Double Feast", color: "btn-blue", price: 1290 },
+            { name: "Deal For 3", color: "btn-blue", price: 1650 },
+            { name: "Family Feast", color: "btn-blue", price: 2490 },
+            { name: "HB CHK Tndr Sand", color: "btn-blue", price: 450 },
+            { name: "HB CHK Tndr Wrap", color: "btn-blue", price: 450 },
+            { name: "6Pc G.Chk Bites", color: "btn-blue", price: 390 },
+            // Row 2
+            { name: "Santa C.Chk Sand", color: "btn-blue", price: 490 },
+            { name: "Valu Chk Sand", color: "btn-blue", price: 380 },
+            { name: "", empty: true },
+            { name: "", empty: true },
+            { name: "", empty: true },
+            { name: "", empty: true }
+        ];
+
+        // ================= MENU DATA: BEVERAGES & SIDE ITEMS (Photo 4) =================
+        const beveragesTopItems = [
+            // Row 1 (Blue)
+            { name: "Reg Drink", color: "btn-blue", price: 140 },
+            { name: "Med Drink", color: "btn-blue", price: 170 },
+            { name: "Lrg Drink", color: "btn-blue", price: 210 },
+            { name: "M. Water Sml", color: "btn-blue", price: 90 },
+            // Row 2 (Blue)
+            { name: "Mochaccino", color: "btn-blue", price: 340 },
+            { name: "Espresso", color: "btn-blue", price: 260 },
+            { name: "Black Coffee", color: "btn-blue", price: 240 },
+            { name: "Coffee", color: "btn-blue", price: 280 },
+            // Row 3 (Blue)
+            { name: "Cafe Latte", color: "btn-blue", price: 320 },
+            { name: "Hot Tea", color: "btn-blue", price: 180 },
+            { name: "Cardmom Tea", color: "btn-blue", price: 210 },
+            { name: "Karak Chai", color: "btn-blue", price: 220 },
+            // Row 4 (Rust Brown - 2 items)
+            { name: "Coke 500ml", color: "btn-rust-brown", price: 160 },
+            { name: "Coke 350ml", color: "btn-rust-brown", price: 130 },
+            { name: "", empty: true },
+            { name: "", empty: true },
+            // Row 5 (Rust Brown - 3 items)
+            { name: "Diet Coke 350ml", color: "btn-rust-brown", price: 130 },
+            { name: "Sprite 350 ML", color: "btn-rust-brown", price: 130 },
+            { name: "Diet Sprit 350ML", color: "btn-rust-brown", price: 130 },
+            { name: "", empty: true }
+        ];
+
+        const beveragesShakesItems = [
+            // Row 1 under Shakes (Green - 3 items)
+            { name: "Strawbry Shk12oz", color: "btn-green-darktext", price: 360 },
+            { name: "Choco Shke 12oz", color: "btn-green-darktext", price: 360 },
+            { name: "Vanila Shke 12oz", color: "btn-green-darktext", price: 360 },
+            { name: "", empty: true },
+            // Row 2 under Shakes (2 Green + 2 Purple)
+            { name: "Coco Shake 12oz", color: "btn-green-darktext", price: 380 },
+            { name: "Matcha Shake12oz", color: "btn-green-darktext", price: 390 },
+            { name: "Chocolate Shake", color: "btn-purple", price: 420 },
+            { name: "Vanilla Shake", color: "btn-purple", price: 420 },
+            // Row 3 under Shakes (1 empty + 3 Purple)
+            { name: "", empty: true },
+            { name: "Coco Shake 16oz", color: "btn-purple", price: 450 },
+            { name: "Lotus Shake", color: "btn-purple", price: 480 },
+            { name: "Strawberry Shake", color: "btn-purple", price: 420 },
+            // Row 4 under Shakes (1 Green + 3 Dark Slate)
+            { name: "Matcha Shake16oz", color: "btn-green-darktext", price: 460 },
+            { name: "Regular Peach", color: "btn-dark-slate", price: 240 },
+            { name: "Regular Ice Tea", color: "btn-dark-slate", price: 240 },
+            { name: "MintMrgrita 12oz", color: "btn-dark-slate", price: 280 },
+            // Row 5 under Shakes (4 Blue)
+            { name: "Lrg Ice Tea", color: "btn-blue", price: 290 },
+            { name: "Lrg Peach Tea", color: "btn-blue", price: 290 },
+            { name: "16oz Mintmagrita", color: "btn-blue", price: 340 },
+            { name: "Milo", color: "btn-blue", price: 260 }
+        ];
+
+        const sideItemsList = [
+            // Row 1 (Teal)
+            { name: "Reg Fries", color: "btn-teal", price: 220 },
+            { name: "Med Curls", color: "btn-teal", price: 280 },
+            // Row 2 (Teal)
+            { name: "Med Fries", color: "btn-teal", price: 270 },
+            { name: "Lrg Curls", color: "btn-teal", price: 340 },
+            // Row 3 (Teal)
+            { name: "Lrg Fries", color: "btn-teal", price: 320 },
+            { name: "Curls Bucket", color: "btn-teal", price: 590 },
+            // Row 4 (Teal)
+            { name: "Loaded Fries", color: "btn-teal", price: 480 },
+            { name: "Kids Premium", color: "btn-teal", price: 250 },
+            // Row 5 (Purple)
+            { name: "Ice Cream Sundae", color: "btn-purple", price: 290 },
+            { name: "Cookie", color: "btn-purple", price: 150 },
+            // Row 6 (Purple)
+            { name: "Free Cookie", color: "btn-purple", price: 0 },
+            { name: "Free Mug", color: "btn-purple", price: 0 },
+            // Row 7 (Purple - 1 item)
+            { name: "Free Keychain", color: "btn-purple", price: 0 },
+            { name: "", empty: true }
+        ];
+
+        // ================= POS STATE =================
+        const REQUIRED_PIN = '5471';
+        let enteredPin = '';
+        let isAuthenticated = false;
+
+        let currentCategory = 'Alacarte';
+        let orderItems = [];
+        let selectedIndex = -1;
+        let orderNumber = 1001;
+        let pendingQtyPrefix = null;
+
+        // ================= SIGN-IN / PIN AUTHENTICATION LOGIC =================
+        function updatePinDisplay() {
+            const masked = '*'.repeat(enteredPin.length).padEnd(4, '_');
+            document.getElementById('pinMaskedDisplay').textContent = `PIN: ${masked}`;
+        }
+
+        function pressSignInDigit(digit) {
+            // Hide previous declined message as soon as user starts typing again
+            document.getElementById('declinedAlert').classList.add('hidden');
+            document.getElementById('pinStatusBadge').textContent = 'ENTER PIN';
+            document.getElementById('pinStatusBadge').className = 'w-28 text-right text-xs sm:text-sm font-extrabold text-white';
+
+            if (enteredPin.length < 8) {
+                enteredPin += digit;
+                updatePinDisplay();
+            }
+        }
+
+        function clearSignInPin() {
+            enteredPin = '';
+            updatePinDisplay();
+            document.getElementById('declinedAlert').classList.add('hidden');
+            document.getElementById('pinStatusBadge').textContent = 'ENTER PIN';
+            document.getElementById('pinStatusBadge').className = 'w-28 text-right text-xs sm:text-sm font-extrabold text-white';
+        }
+
+        function submitSignInPin() {
+            if (enteredPin === REQUIRED_PIN) {
+                isAuthenticated = true;
+                enteredPin = '';
+                updatePinDisplay();
+                document.getElementById('declinedAlert').classList.add('hidden');
+                document.getElementById('signInScreen').classList.add('hidden');
+                document.getElementById('mainPosScreen').classList.remove('hidden');
+
+                // Start on Alacarte Home Screen
+                currentCategory = 'Alacarte';
+                renderMenuGrids();
+                updateStatusBanner('Signed In — Ready For Your Next Entry');
+            } else {
+                // Show DECLINED message and shake terminal box
+                const box = document.getElementById('signInBox');
+                const declinedEl = document.getElementById('declinedAlert');
+                const badgeEl = document.getElementById('pinStatusBadge');
+
+                declinedEl.classList.remove('hidden');
+                badgeEl.textContent = 'DECLINED';
+                badgeEl.className = 'w-28 text-right text-xs sm:text-sm font-extrabold text-red-300';
+
+                box.classList.remove('shake-anim');
+                void box.offsetWidth; // trigger reflow
+                box.classList.add('shake-anim');
+
+                enteredPin = '';
+                updatePinDisplay();
+            }
+        }
+
+        function signOutTerminal() {
+            isAuthenticated = false;
+            enteredPin = '';
+            orderItems = [];
+            selectedIndex = -1;
+            pendingQtyPrefix = null;
+            renderReceipt();
+            clearSignInPin();
+            document.getElementById('mainPosScreen').classList.add('hidden');
+            document.getElementById('signInScreen').classList.remove('hidden');
+        }
+
+        // Keyboard support for Sign In PIN screen
+        document.addEventListener('keydown', (e) => {
+            if (!isAuthenticated) {
+                if (e.key >= '0' && e.key <= '9') {
+                    pressSignInDigit(e.key);
+                } else if (e.key === 'Backspace' || e.key === 'Escape') {
+                    clearSignInPin();
+                } else if (e.key === 'Enter') {
+                    submitSignInPin();
+                }
+            }
+        });
+
+        // ================= HELPER TO POPULATE GRID =================
+        function fillGridItems(containerId, itemsList) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            itemsList.forEach(item => {
+                if (item.empty) {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'hidden sm:block min-h-[56px]';
+                    container.appendChild(spacer);
+                } else {
+                    const btn = document.createElement('button');
+                    btn.className = `pos-btn menu-item-btn ${item.color}`;
+                    btn.textContent = item.name;
+                    btn.onclick = () => addItemToOrder(item);
+                    container.appendChild(btn);
+                }
+            });
+        }
+
+        // ================= INITIALIZE & RENDER GRIDS =================
+        function renderMenuGrids() {
+            const isCombo = currentCategory === 'Combo';
+            const isMarketing = currentCategory === 'Marketing Menu';
+            const isBevg = currentCategory === 'Bevg/Side Items';
+            const twoColContainer = document.getElementById('twoColumnMenuContainer');
+            const marketingContainer = document.getElementById('marketingMenuContainer');
+            const bevgContainer = document.getElementById('bevgMenuContainer');
+            const functionsRow1 = document.getElementById('functionsRow1');
+            const functionsRow2 = document.getElementById('functionsRow2');
+
+            // Hide all main menu views first
+            twoColContainer.classList.add('hidden');
+            marketingContainer.classList.add('hidden');
+            marketingContainer.classList.remove('flex');
+            bevgContainer.classList.add('hidden');
+            bevgContainer.classList.remove('flex');
+
+            // Render Functions Row 1 (Blank Modify slot in Bevg mode matching Photo 4)
+            if (isBevg) {
+                functionsRow1.innerHTML = `
+                    <button onclick="handleFunction('Add Customer')" class="pos-btn btn-blue col-span-2 text-xs sm:text-[13px]">Add Customer</button>
+                    <button onclick="handleFunction('Add')" class="pos-btn btn-tan-gold col-span-2 text-xs sm:text-sm">Add</button>
+                    <div class="col-span-1"></div>
+                    <button onclick="handleFunction('Less')" class="pos-btn btn-yellow col-span-1 text-xs sm:text-sm">Less</button>
+                    <button onclick="handleFunction('Void')" class="pos-btn btn-red col-span-3 text-xs sm:text-sm">Void</button>
+                    <button onclick="handleFunction('Enter')" class="pos-btn btn-green-darktext col-span-2 text-xs sm:text-[13px]">Enter</button>
+                    <button onclick="handleFunction('Clear')" class="pos-btn btn-yellow col-span-1 text-xs sm:text-[13px]">Clear</button>
+                `;
+            } else {
+                const modifyLabel = isMarketing ? 'Modify Deal' : 'Modify';
+                functionsRow1.innerHTML = `
+                    <button onclick="handleFunction('Add Customer')" class="pos-btn btn-blue col-span-2 text-xs sm:text-[13px]">Add Customer</button>
+                    <button id="modifyBtn" onclick="handleFunction('Modify')" class="pos-btn btn-tan-gold col-span-3 text-xs sm:text-sm">${modifyLabel}</button>
+                    <button onclick="handleFunction('Add')" class="pos-btn btn-cream col-span-1 text-xs sm:text-sm">Add</button>
+                    <button onclick="handleFunction('Less')" class="pos-btn btn-yellow col-span-1 text-xs sm:text-sm">Less</button>
+                    <button onclick="handleFunction('Void')" class="pos-btn btn-red col-span-3 text-xs sm:text-sm">Void</button>
+                    <button onclick="handleFunction('Enter')" class="pos-btn btn-green-darktext col-span-1 text-xs sm:text-[13px]">Enter</button>
+                    <button onclick="handleFunction('Clear')" class="pos-btn btn-yellow col-span-1 text-xs sm:text-[13px]">Clear</button>
+                `;
+            }
+
+            // Show active category view
+            if (isBevg) {
+                bevgContainer.classList.remove('hidden');
+                bevgContainer.classList.add('flex');
+
+                fillGridItems('beveragesTopGrid', beveragesTopItems);
+                fillGridItems('beveragesShakesGrid', beveragesShakesItems);
+                fillGridItems('sideItemsGrid', sideItemsList);
+            } else if (isMarketing) {
+                marketingContainer.classList.remove('hidden');
+                marketingContainer.classList.add('flex');
+
+                fillGridItems('marketingDealsGrid', marketingDealsItems);
+                fillGridItems('promotionsGrid', promotionsItems);
+                fillGridItems('starSaverGrid', starSaverItems);
+            } else {
+                twoColContainer.classList.remove('hidden');
+
+                const leftHeader = document.getElementById('leftMenuHeader');
+                const rightHeader = document.getElementById('rightMenuHeader');
+                const burgersGrid = document.getElementById('burgersGrid');
+                const chickenGrid = document.getElementById('chickenGrid');
+                const categoryNavRow = document.getElementById('categoryNavRow');
+
+                // Update Headers (White in Alacarte, Red in Combo)
+                if (isCombo) {
+                    leftHeader.className = 'section-header-red mb-1.5 shrink-0';
+                    leftHeader.textContent = 'COMBO BURGERS';
+                    rightHeader.className = 'section-header-red mb-1.5 shrink-0';
+                    rightHeader.textContent = 'COMBO CHICKEN';
+                } else {
+                    leftHeader.className = 'section-header mb-1.5 shrink-0';
+                    leftHeader.textContent = 'ALACARTE BURGERS';
+                    rightHeader.className = 'section-header mb-1.5 shrink-0';
+                    rightHeader.textContent = 'ALACARTE CHICKEN';
+                }
+
+                // Populate Burgers Column
+                const activeBurgers = isCombo ? comboBurgerItems : alacarteBurgerItems;
+                burgersGrid.innerHTML = '';
+                activeBurgers.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.className = `pos-btn menu-item-btn ${item.color}`;
+                    btn.textContent = item.name;
+                    btn.onclick = () => addItemToOrder(item);
+                    burgersGrid.appendChild(btn);
+                });
+
+                // Populate Chicken Column
+                const activeChicken = isCombo ? comboChickenItems : alacarteChickenItems;
+                chickenGrid.innerHTML = '';
+                activeChicken.forEach(item => {
+                    if (item.empty) {
+                        const spacer = document.createElement('div');
+                        spacer.className = 'min-h-[58px]';
+                        chickenGrid.appendChild(spacer);
+                    } else {
+                        const btn = document.createElement('button');
+                        btn.className = `pos-btn menu-item-btn ${item.color}`;
+                        btn.textContent = item.name;
+                        btn.onclick = () => addItemToOrder(item);
+                        chickenGrid.appendChild(btn);
+                    }
+                });
+
+                // Update Bottom 4 Category Navigation Buttons
+                if (isCombo) {
+                    categoryNavRow.innerHTML = `
+                        <button onclick="switchCategory('Alacarte')" class="pos-btn btn-cyan min-h-[52px] text-xs sm:text-[13px] font-extrabold">Alacarte</button>
+                        <button onclick="switchCategory('Combo')" class="pos-btn btn-white min-h-[52px] text-xs sm:text-[13px] font-extrabold">Combo</button>
+                        <button onclick="switchCategory('Deals')" class="pos-btn btn-orange-brown min-h-[52px] text-xs sm:text-[13px] font-extrabold">Deals</button>
+                        <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink min-h-[52px] text-xs sm:text-[13px] font-extrabold">Bevg/Side Items</button>
+                    `;
+                } else {
+                    categoryNavRow.innerHTML = `
+                        <button onclick="switchCategory('Alacarte')" class="pos-btn btn-white min-h-[52px] text-xs sm:text-[13px] font-extrabold">Alacarte</button>
+                        <button onclick="switchCategory('Combo')" class="pos-btn btn-cyan min-h-[52px] text-xs sm:text-[13px] font-extrabold">Combo</button>
+                        <button onclick="switchCategory('Marketing Menu')" class="pos-btn btn-orange-brown min-h-[52px] text-xs sm:text-[13px] font-extrabold">Marketing Menu</button>
+                        <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink min-h-[52px] text-xs sm:text-[13px] font-extrabold">Bevg/Side Items</button>
+                    `;
+                }
+            }
+
+            // Update Functions Row 2 (Wide Num Pad in Combo/Marketing/Bevg Mode vs Cash/Credit/Num Pad in Alacarte Mode)
+            const keypadSvg = `
+                <svg class="w-5 h-5 shrink-0 opacity-90" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="3" y="3" width="4" height="4" rx="0.5"/>
+                    <rect x="10" y="3" width="4" height="4" rx="0.5"/>
+                    <rect x="17" y="3" width="4" height="4" rx="0.5"/>
+                    <rect x="3" y="10" width="4" height="4" rx="0.5"/>
+                    <rect x="10" y="10" width="4" height="4" rx="0.5"/>
+                    <rect x="17" y="10" width="4" height="4" rx="0.5"/>
+                    <rect x="3" y="17" width="4" height="4" rx="0.5"/>
+                    <rect x="10" y="17" width="4" height="4" rx="0.5"/>
+                    <rect x="17" y="17" width="4" height="4" rx="0.5"/>
+                </svg>
+            `;
+
+            if (isCombo || isMarketing || isBevg) {
+                functionsRow2.innerHTML = `
+                    <button onclick="handleFunction('Function')" class="pos-btn btn-pale-yellow col-span-2 text-xs sm:text-[13px]">Function</button>
+                    <button onclick="handleFunction('Cancel /Sign Out')" class="pos-btn btn-red col-span-2 text-xs sm:text-[13px]">Cancel /Sign Out</button>
+                    <button onclick="openNumPad()" class="pos-btn btn-blue col-span-8 text-xs sm:text-sm justify-between px-4">
+                        <span class="w-5"></span>
+                        <span>Num Pad</span>
+                        ${keypadSvg}
+                    </button>
+                `;
+            } else {
+                functionsRow2.innerHTML = `
+                    <button onclick="handleFunction('Function')" class="pos-btn btn-pale-yellow col-span-2 text-xs sm:text-[13px]">Function</button>
+                    <button onclick="handleFunction('Cancel /Sign Out')" class="pos-btn btn-red col-span-2 text-xs sm:text-[13px]">Cancel /Sign Out</button>
+                    <button onclick="handlePayment('Cash')" class="pos-btn btn-green-darktext !text-white col-span-3 text-xs sm:text-sm gap-2">
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="6" width="20" height="12" rx="2" fill="#e8f5e9" stroke="#1b5e20"/>
+                            <circle cx="12" cy="12" r="2.5" fill="#2e7d32"/>
+                        </svg>
+                        <span class="drop-shadow">Cash</span>
+                    </button>
+                    <button onclick="handlePayment('Credit Card')" class="pos-btn btn-bronze col-span-3 text-xs sm:text-sm gap-2">
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="5" width="20" height="14" rx="2" fill="#fff8e1" stroke="#4e342e"/>
+                            <line x1="2" y1="10" x2="22" y2="10" stroke="#4e342e" stroke-width="2.5"/>
+                        </svg>
+                        <span>Credit Card</span>
+                    </button>
+                    <button onclick="openNumPad()" class="pos-btn btn-blue col-span-2 text-xs sm:text-[13px] gap-1.5">
+                        <span>Num Pad</span>
+                        ${keypadSvg}
+                    </button>
+                `;
+            }
+        }
+
+        // ================= ORDER OPERATIONS =================
+        function addItemToOrder(item) {
+            const qtyToAdd = pendingQtyPrefix && pendingQtyPrefix > 0 ? pendingQtyPrefix : 1;
+            pendingQtyPrefix = null;
+
+            const displayName = item.isCombo ? `${item.name} (Combo)` : item.name;
+            const existingIdx = orderItems.findIndex(i => i.name === displayName);
+            if (existingIdx !== -1) {
+                orderItems[existingIdx].qty += qtyToAdd;
+                selectedIndex = existingIdx;
+            } else {
+                orderItems.push({
+                    name: displayName,
+                    price: item.price,
+                    qty: qtyToAdd
+                });
+                selectedIndex = orderItems.length - 1;
+            }
+
+            updateStatusBanner(`Added: ${qtyToAdd}x ${displayName}`);
+            renderReceipt();
+        }
+
+        function renderReceipt() {
+            const listEl = document.getElementById('receiptList');
+            const totalsEl = document.getElementById('receiptTotals');
+            const selectedInd = document.getElementById('selectedIndicator');
+            listEl.innerHTML = '';
+
+            if (orderItems.length === 0) {
+                totalsEl.classList.add('hidden');
+                selectedInd.textContent = '';
+                document.getElementById('bottomLeftNote').textContent = 'Ready - Select items from menu';
+                return;
+            }
+
+            totalsEl.classList.remove('hidden');
+            let totalQty = 0;
+            let subtotal = 0;
+
+            orderItems.forEach((item, idx) => {
+                const lineTotal = item.price * item.qty;
+                totalQty += item.qty;
+                subtotal += lineTotal;
+
+                const row = document.createElement('div');
+                const isSelected = idx === selectedIndex;
+                row.className = `flex justify-between items-center px-2 py-1 rounded cursor-pointer border ${
+                    isSelected 
+                        ? 'bg-[#1557c0] text-white border-[#0c367a] shadow-sm' 
+                        : 'bg-[#e7e7e3] hover:bg-[#d2d7df] text-[#111] border-transparent'
+                }`;
+                row.onclick = () => {
+                    selectedIndex = idx;
+                    renderReceipt();
+                };
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 truncate">
+                        <span class="font-extrabold min-w-[22px]">${item.qty}</span>
+                        <span class="truncate">${item.name}</span>
+                    </div>
+                    <span class="font-extrabold ml-2 shrink-0">${lineTotal === 0 ? 'FREE' : 'Rs.' + lineTotal}</span>
+                `;
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('itemCountText').textContent = totalQty;
+            document.getElementById('subtotalText').textContent = subtotal;
+            document.getElementById('totalText').textContent = subtotal;
+
+            if (selectedIndex >= 0 && orderItems[selectedIndex]) {
+                selectedInd.textContent = `Selected: ${orderItems[selectedIndex].name}`;
+                document.getElementById('bottomLeftNote').textContent = 'Use Add / Less / Void to edit';
+            }
+        }
+
+        function handleFunction(fnName) {
+            if (fnName === 'Add') {
+                if (selectedIndex >= 0 && orderItems[selectedIndex]) {
+                    orderItems[selectedIndex].qty += 1;
+                    updateStatusBanner(`Increased Qty: ${orderItems[selectedIndex].name}`);
+                    renderReceipt();
+                } else {
+                    updateStatusBanner('Select an item in receipt first');
+                }
+            } else if (fnName === 'Less') {
+                if (selectedIndex >= 0 && orderItems[selectedIndex]) {
+                    if (orderItems[selectedIndex].qty > 1) {
+                        orderItems[selectedIndex].qty -= 1;
+                        updateStatusBanner(`Decreased Qty: ${orderItems[selectedIndex].name}`);
+                    } else {
+                        const removed = orderItems.splice(selectedIndex, 1)[0];
+                        selectedIndex = orderItems.length - 1;
+                        updateStatusBanner(`Removed: ${removed.name}`);
+                    }
+                    renderReceipt();
+                } else {
+                    updateStatusBanner('Select an item in receipt first');
+                }
+            } else if (fnName === 'Void') {
+                if (selectedIndex >= 0 && orderItems[selectedIndex]) {
+                    const voided = orderItems.splice(selectedIndex, 1)[0];
+                    selectedIndex = orderItems.length - 1;
+                    updateStatusBanner(`VOIDED: ${voided.name}`);
+                    renderReceipt();
+                } else {
+                    updateStatusBanner('Select an item to Void');
+                }
+            } else if (fnName === 'Clear') {
+                orderItems = [];
+                selectedIndex = -1;
+                pendingQtyPrefix = null;
+                document.getElementById('customerCell').textContent = '';
+                updateStatusBanner('Ready For Your Next Entry');
+                renderReceipt();
+            } else if (fnName === 'Add Customer') {
+                const tag = 'VIP-' + Math.floor(10 + Math.random() * 89);
+                document.getElementById('customerCell').textContent = tag;
+                updateStatusBanner(`Customer Assigned: ${tag}`);
+            } else if (fnName === 'Modify') {
+                if (selectedIndex >= 0 && orderItems[selectedIndex]) {
+                    if (!orderItems[selectedIndex].name.includes('(No Mayo/Xtra Chz)')) {
+                        orderItems[selectedIndex].name += ' (Modified)';
+                    }
+                    updateStatusBanner('Item Modified');
+                    renderReceipt();
+                } else {
+                    updateStatusBanner('Select an item to Modify');
+                }
+            } else if (fnName === 'Enter') {
+                updateStatusBanner('Order Sent to Kitchen Display!');
+            } else if (fnName === 'Cancel /Sign Out') {
+                signOutTerminal();
+            } else {
+                updateStatusBanner(`Function: ${fnName}`);
+            }
+        }
+
+        function handlePayment(method) {
+            if (orderItems.length === 0) {
+                updateStatusBanner('No items in current order');
+                return;
+            }
+            const total = document.getElementById('totalText').textContent;
+            updateStatusBanner(`Paid Rs. ${total} via ${method} - Order #${orderNumber} Complete!`);
+            orderNumber++;
+            document.getElementById('orderNumberDisplay').textContent = `Order #${orderNumber}`;
+            orderItems = [];
+            selectedIndex = -1;
+            document.getElementById('customerCell').textContent = '';
+            renderReceipt();
+        }
+
+        function switchCategory(cat) {
+            if (cat === 'Alacarte' || cat === 'Combo' || cat === 'Marketing Menu' || cat === 'Bevg/Side Items') {
+                currentCategory = cat;
+                renderMenuGrids();
+                updateStatusBanner(`Switched to ${cat}`);
+            } else {
+                updateStatusBanner(`Category Tab: ${cat}`);
+            }
+        }
+
+        function updateStatusBanner(text) {
+            document.getElementById('statusBanner').textContent = text;
+        }
+
+        // ================= NUM PAD MODAL LOGIC =================
+        function openNumPad() {
+            document.getElementById('modalInput').value = '0';
+            document.getElementById('posModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('posModal').classList.add('hidden');
+        }
+
+        function numPress(digit) {
+            const input = document.getElementById('modalInput');
+            if (input.value === '0') {
+                input.value = digit;
+            } else if (input.value.length < 4) {
+                input.value += digit;
+            }
+        }
+
+        function numClear() {
+            document.getElementById('modalInput').value = '0';
+        }
+
+        function numEnter() {
+            const val = parseInt(document.getElementById('modalInput').value, 10);
+            if (val > 0) {
+                pendingQtyPrefix = val;
+                updateStatusBanner(`Next Item Qty Set To: ${val}`);
+            }
+            closeModal();
+        }
+
+        // ================= LIVE CLOCK =================
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clockDisplay').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            updatePinDisplay();
+            renderMenuGrids();
+            updateClock();
+            setInterval(updateClock, 15000);
+        };
+    </script>
+</body>
+</html>
