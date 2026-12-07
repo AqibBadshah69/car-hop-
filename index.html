@@ -1,10 +1,11 @@
-<!<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Restaurant POS Terminal</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * {
@@ -62,10 +63,15 @@
             height: 100%;
             width: 100%;
             min-height: 0;
-            font-size: clamp(10.5px, 0.92vw, 13.5px);
-            letter-spacing: -0.15px;
-            padding: 2px 4px;
-            word-break: break-word;
+            font-size: clamp(9.5px, 0.84vw, 12px);
+            line-height: 1.08;
+            letter-spacing: -0.25px;
+            padding: 2px 3px;
+            white-space: normal;
+            overflow-wrap: break-word;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         /* Glossy Top Highlight Overlay */
@@ -211,7 +217,7 @@
             text-align: center;
             padding: 3px 6px;
             line-height: 1.1;
-            shrink: 0;
+            flex-shrink: 0;
         }
 
         /* Green Sub-Header Bar for Shakes */
@@ -266,7 +272,7 @@
             border-radius: 3px;
         }
 
-        /* ================= SIGN-IN / LOCK SCREEN STYLES (Image 5) ================= */
+        /* ================= SIGN-IN / LOCK SCREEN STYLES ================= */
         .signin-overlay {
             position: fixed;
             inset: 0;
@@ -366,7 +372,7 @@
 </head>
 <body>
 
-    <!-- ================= INITIAL SIGN-IN / PIN SCREEN (Image 5) ================= -->
+    <!-- ================= INITIAL SIGN-IN / PIN SCREEN ================= -->
     <div id="signInScreen" class="signin-overlay">
         <div id="signInBox" class="signin-terminal-box">
             
@@ -480,17 +486,20 @@
                 </div>
                 <div class="flex justify-between items-center text-[10px] font-bold text-gray-600 mt-0.5">
                     <span id="bottomLeftNote" class="truncate">Tap any menu button to punch order</span>
-                    <span id="selectedIndicator" class="text-[#1557c0] shrink-0 ml-1"></span>
+                    <div class="flex items-center gap-1.5 shrink-0 ml-1">
+                        <span id="selectedIndicator" class="text-[#1557c0]"></span>
+                        <button id="soundToggleBtn" onclick="togglePosSound()" class="bg-[#2c3440] text-white px-1.5 py-0.5 rounded text-[9px] font-extrabold shadow-sm">🔊 SFX ON</button>
+                    </div>
                 </div>
             </div>
 
         </div>
 
         <!-- ================= RIGHT PANEL: FIT-TO-100vh MENU GRIDS + FUNCTIONS BAR (~70% WIDTH) ================= -->
-        <div class="w-[70%] h-full bg-[#ffffff] flex flex-col p-1.5 gap-1.5 overflow-hidden">
+        <div class="w-[70%] h-full bg-[#ffffff] flex flex-col p-1 gap-1 overflow-hidden">
             
             <!-- VIEW 1 & VIEW 2: TWO-COLUMN MENU (ALACARTE & COMBO) — ZERO SCROLLING -->
-            <div id="twoColumnMenuContainer" class="flex-1 grid grid-cols-2 gap-1.5 min-h-0 overflow-hidden">
+            <div id="twoColumnMenuContainer" class="flex-1 grid grid-cols-2 gap-1 min-h-0 overflow-hidden">
                 
                 <!-- LEFT COLUMN: BURGERS (11 equal rows fitting 100% height) -->
                 <div class="flex flex-col h-full min-h-0 bg-[#f4f5f7] border border-gray-300 rounded p-1 overflow-hidden">
@@ -509,11 +518,11 @@
                             <!-- Generated via JS -->
                         </div>
                         <!-- 11th row: 4 Category Navigation Buttons -->
-                        <div id="categoryNavRow" class="grid grid-cols-4 gap-1 h-[9.2%] min-h-[34px] shrink-0">
-                            <button onclick="switchCategory('Alacarte')" class="pos-btn btn-white text-[11px] font-extrabold">Alacarte</button>
-                            <button onclick="switchCategory('Combo')" class="pos-btn btn-cyan text-[11px] font-extrabold">Combo</button>
-                            <button onclick="switchCategory('Marketing Menu')" class="pos-btn btn-orange-brown text-[11px] font-extrabold">Marketing Menu</button>
-                            <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink text-[11px] font-extrabold">Bevg/Side Items</button>
+                        <div id="categoryNavRow" class="grid grid-cols-4 gap-1 h-[9.1%] min-h-[28px] shrink-0">
+                            <button onclick="switchCategory('Alacarte')" class="pos-btn btn-white text-[10.5px] font-extrabold leading-tight">Alacarte</button>
+                            <button onclick="switchCategory('Combo')" class="pos-btn btn-cyan text-[10.5px] font-extrabold leading-tight">Combo</button>
+                            <button onclick="switchCategory('Marketing Menu')" class="pos-btn btn-orange-brown text-[10px] font-extrabold leading-tight">Mktg Menu</button>
+                            <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink text-[10px] font-extrabold leading-tight">Bevg / Sides</button>
                         </div>
                     </div>
                 </div>
@@ -521,7 +530,7 @@
             </div>
 
             <!-- VIEW 3: MARKETING MENU FULL VIEW (Fits 100% height without scrolling) -->
-            <div id="marketingMenuContainer" class="hidden flex-1 flex-col min-h-0 bg-[#181a1f] border border-gray-400 rounded p-1.5 gap-1.5 overflow-hidden">
+            <div id="marketingMenuContainer" class="hidden flex-1 flex-col min-h-0 bg-[#181a1f] border border-gray-400 rounded p-1 gap-1 overflow-hidden">
                 
                 <!-- Section 1: MARKETING DEALS (4 rows x 6 cols) -->
                 <div class="flex-[4] flex flex-col gap-1 min-h-0 overflow-hidden">
@@ -530,28 +539,28 @@
                 </div>
 
                 <!-- Section 2: Promotions (1 row x 6 cols) -->
-                <div class="flex-[1.3] flex flex-col gap-1 min-h-0 overflow-hidden">
+                <div class="flex-[1.2] flex flex-col gap-1 min-h-0 overflow-hidden">
                     <div class="section-header !normal-case shrink-0">Promotions</div>
                     <div id="promotionsGrid" class="flex-1 grid grid-cols-6 grid-rows-1 gap-1 min-h-0 overflow-hidden"></div>
                 </div>
 
                 <!-- Section 3: Star Saver DEALS (2 rows x 6 cols) -->
-                <div class="flex-[2.2] flex flex-col gap-1 min-h-0 overflow-hidden">
+                <div class="flex-[2] flex flex-col gap-1 min-h-0 overflow-hidden">
                     <div class="section-header !normal-case shrink-0">Star Saver DEALS</div>
                     <div id="starSaverGrid" class="flex-1 grid grid-cols-6 grid-rows-2 gap-1 min-h-0 overflow-hidden"></div>
                 </div>
 
                 <!-- Bottom Right Navigation Buttons -->
-                <div class="grid grid-cols-6 gap-1 h-[42px] shrink-0">
+                <div class="grid grid-cols-6 gap-1 h-[34px] shrink-0">
                     <div class="col-span-4"></div>
-                    <button onclick="switchCategory('Alacarte')" class="pos-btn btn-combo-brown text-[11px] font-extrabold">Alacart Menu</button>
-                    <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink text-[11px] font-extrabold">Bevg/Side Items</button>
+                    <button onclick="switchCategory('Alacarte')" class="pos-btn btn-combo-brown text-[10.5px] font-extrabold">Alacarte</button>
+                    <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink text-[10.5px] font-extrabold">Bevg / Sides</button>
                 </div>
 
             </div>
 
             <!-- VIEW 4: BEVERAGES & SIDE ITEMS FULL VIEW (Fits 100% height without scrolling) -->
-            <div id="bevgMenuContainer" class="hidden flex-1 flex-row gap-1.5 min-h-0 bg-[#181a1f] border border-gray-400 rounded p-1.5 overflow-hidden">
+            <div id="bevgMenuContainer" class="hidden flex-1 flex-row gap-1 min-h-0 bg-[#181a1f] border border-gray-400 rounded p-1 overflow-hidden">
                 
                 <!-- LEFT COLUMN (~66%): BEVERAGES (5 top rows + green Shakes bar + 5 bottom rows) -->
                 <div class="w-[66%] flex flex-col h-full min-h-0 bg-[#20232a] border border-gray-600 rounded p-1 overflow-hidden">
@@ -573,24 +582,24 @@
                     <div class="section-header mb-1 shrink-0">SIDE ITEMS</div>
                     <div class="flex-1 flex flex-col gap-1 min-h-0 overflow-hidden">
                         <div id="sideItemsGrid" class="flex-1 grid grid-cols-2 grid-rows-7 gap-1 min-h-0 overflow-hidden"></div>
-                        <div class="grid grid-cols-2 gap-1 h-[42px] shrink-0">
+                        <div class="grid grid-cols-2 gap-1 h-[34px] shrink-0">
                             <div></div>
-                            <button onclick="switchCategory('Alacarte')" class="pos-btn btn-combo-brown text-[11px] font-extrabold">Alacarte Menu</button>
+                            <button onclick="switchCategory('Alacarte')" class="pos-btn btn-combo-brown text-[10.5px] font-extrabold">Alacarte</button>
                         </div>
                     </div>
                 </div>
 
             </div>
 
-            <!-- BOTTOM FUNCTIONS SECTION (Fixed height at bottom of Right Panel, always visible) -->
+            <!-- BOTTOM FUNCTIONS SECTION (Fixed compact height at bottom of Right Panel, always visible) -->
             <div class="flex flex-col gap-1 shrink-0">
-                <div class="section-header">FUNCTIONS</div>
+                <div class="section-header !py-[2px] !text-[10px]">FUNCTIONS</div>
                 
                 <!-- Functions Row 1 -->
-                <div id="functionsRow1" class="grid grid-cols-12 gap-1 h-[38px]"></div>
+                <div id="functionsRow1" class="grid grid-cols-12 gap-1 h-[32px]"></div>
 
                 <!-- Functions Row 2 -->
-                <div id="functionsRow2" class="grid grid-cols-12 gap-1 h-[38px]"></div>
+                <div id="functionsRow2" class="grid grid-cols-12 gap-1 h-[32px]"></div>
             </div>
 
         </div>
@@ -675,40 +684,40 @@
     </div>
 
     <script>
-        // ================= MENU DATA: ALACARTE (Image 1) =================
+        // ================= MENU DATA: ALACARTE =================
         const alacarteBurgerItems = [
-            { name: "Famous Star W Ch", color: "btn-blue", price: 650 },
+            { name: "Fam Star W/Ch", color: "btn-blue", price: 650 },
             { name: "Super Star Ch", color: "btn-blue", price: 850 },
-            { name: "Mush Swis Burg", color: "btn-blue", price: 750 },
+            { name: "Mush Swiss Brg", color: "btn-blue", price: 750 },
             { name: "Steak Loader", color: "btn-blue", price: 590 },
             { name: "Big Burger", color: "btn-blue", price: 620 },
             { name: "Jalp Burger", color: "btn-blue", price: 640 },
-            { name: "Angus Mushroom", color: "btn-blue", price: 950 },
-            { name: "Angus Jalapeno", color: "btn-blue", price: 950 },
-            { name: "Philly Steak Ang", color: "btn-blue", price: 990 },
+            { name: "Angus Mushrm", color: "btn-blue", price: 950 },
+            { name: "Angus Jalp", color: "btn-blue", price: 950 },
+            { name: "Philly Stk Ang", color: "btn-blue", price: 990 },
             { name: "Angus Classic", color: "btn-blue", price: 890 },
-            { name: "Low Carb Angus", color: "btn-blue", price: 870 },
-            { name: "Ang Steak Loader", color: "btn-blue", price: 790 },
+            { name: "Low Carb Ang", color: "btn-blue", price: 870 },
+            { name: "Ang Stk Load", color: "btn-blue", price: 790 },
             { name: "Dbl Philly Chz", color: "btn-blue", price: 1050 },
             { name: "Dbl Fam Star", color: "btn-blue", price: 890 },
-            { name: "Dbl Big Burger", color: "btn-blue", price: 820 },
-            { name: "Dbl Mush Swiss", color: "btn-blue", price: 920 },
-            { name: "Dbl Jalp Burger", color: "btn-blue", price: 840 },
-            { name: "Dbl Angus Class", color: "btn-blue", price: 1150 },
-            { name: "Dbl Angus Jalp", color: "btn-blue", price: 1190 },
-            { name: "Dbl Angus Mush", color: "btn-blue", price: 1190 },
+            { name: "Dbl Big Brg", color: "btn-blue", price: 820 },
+            { name: "Dbl Mush Swis", color: "btn-blue", price: 920 },
+            { name: "Dbl Jalp Brg", color: "btn-blue", price: 840 },
+            { name: "Dbl Ang Class", color: "btn-blue", price: 1150 },
+            { name: "Dbl Ang Jalp", color: "btn-blue", price: 1190 },
+            { name: "Dbl Ang Mush", color: "btn-blue", price: 1190 },
             { name: "Dbl Angus LC", color: "btn-blue", price: 1120 },
-            { name: "Chz Steak Burger", color: "btn-blue", price: 720 },
-            { name: "DBLChz SteK Burg", color: "btn-blue", price: 920 },
-            { name: "Dbl Steak Load", color: "btn-blue", price: 760 },
-            { name: "Kids Chk Tend Sa", color: "btn-green", price: 450 },
-            { name: "Kids Chk Jr Sand", color: "btn-green", price: 420 },
-            { name: "Fam Star PrathaW", color: "btn-blue", price: 580 },
-            { name: "Kids Tend Wrap", color: "btn-green", price: 430 },
-            { name: "Kids 2HB Chk Ten", color: "btn-green", price: 460 },
-            { name: "Free 2Pc Chk Ten", color: "btn-purple", price: 0 },
-            { name: "HD HM Wraptor", color: "btn-purple", price: 540 },
-            { name: "HD BBQ Wraptor", color: "btn-purple", price: 540 },
+            { name: "Chz Stk Brg", color: "btn-blue", price: 720 },
+            { name: "Dbl Chz Stk", color: "btn-blue", price: 920 },
+            { name: "Dbl Stk Load", color: "btn-blue", price: 760 },
+            { name: "Kids Chk Tnd", color: "btn-green", price: 450 },
+            { name: "Kids Jr Sand", color: "btn-green", price: 420 },
+            { name: "Fam Paratha W", color: "btn-blue", price: 580 },
+            { name: "Kids Tnd Wrap", color: "btn-green", price: 430 },
+            { name: "Kids 2HB Ten", color: "btn-green", price: 460 },
+            { name: "Free 2Pc Ten", color: "btn-purple", price: 0 },
+            { name: "HD HM Wrap", color: "btn-purple", price: 540 },
+            { name: "HD BBQ Wrap", color: "btn-purple", price: 540 },
             { name: "Discounts", color: "btn-purple", price: -100 }
         ];
 
@@ -716,131 +725,131 @@
             { name: "Grilled Chk", color: "btn-teal", price: 620 },
             { name: "Jalapeno Chk", color: "btn-teal", price: 640 },
             { name: "Chk Fillet", color: "btn-teal", price: 590 },
-            { name: "S.3PC Chk Tendrs", color: "btn-teal", price: 550 },
+            { name: "S.3Pc Tendrs", color: "btn-teal", price: 550 },
             { name: "SuperStar Chk", color: "btn-teal", price: 780 },
-            { name: "Grill Chk Junior", color: "btn-teal", price: 450 },
-            { name: "Golden Chk 9 pc", color: "btn-teal", price: 1450 },
+            { name: "Grill Chk Jr", color: "btn-teal", price: 450 },
+            { name: "Golden Chk 9p", color: "btn-teal", price: 1450 },
             { name: "Chk Loader", color: "btn-teal", price: 490 },
-            { name: "3PC Chk Tendrs", color: "btn-teal", price: 520 },
+            { name: "3Pc Tendrs", color: "btn-teal", price: 520 },
             { name: "M&S Chk Sand", color: "btn-teal", price: 680 },
-            { name: "5PC Chk Tendrs", color: "btn-teal", price: 790 },
-            { name: "S.5PC Chk Tendrs", color: "btn-teal", price: 820 },
-            { name: "Jalp Crispy Chk", color: "btn-teal", price: 650 },
+            { name: "5Pc Tendrs", color: "btn-teal", price: 790 },
+            { name: "S.5Pc Tendrs", color: "btn-teal", price: 820 },
+            { name: "Jalp Cris Chk", color: "btn-teal", price: 650 },
             { name: "Crispy Chk", color: "btn-teal", price: 610 },
-            { name: "Buff Jalp C.Chk", color: "btn-teal", price: 670 },
+            { name: "Buff Jalp Chk", color: "btn-teal", price: 670 },
             { name: "Dbl Chk Fillet", color: "btn-teal", price: 790 },
             { name: "Dbl M&S Chk", color: "btn-teal", price: 860 },
             { name: "Dbl Grill Chk", color: "btn-teal", price: 820 },
-            { name: "Dbl Grill Chk Ju", color: "btn-teal", price: 640 },
+            { name: "Dbl Grill Jr", color: "btn-teal", price: 640 },
             { name: "Dbl Jalp Chk", color: "btn-teal", price: 840 },
-            { name: "Dbl Chk Crispy S", color: "btn-teal", price: 830 },
-            { name: "Honey M Wraptor", color: "btn-purple", price: 520 },
-            { name: "Jalapeno Wrapter", color: "btn-purple", price: 520 },
-            { name: "Santa Fe Wraptor", color: "btn-purple", price: 540 },
-            { name: "Grilled Wrapter", color: "btn-purple", price: 510 },
-            { name: "Free C.Chk Sand", color: "btn-purple", price: 0 },
-            { name: "5Pcs Churros W C", color: "btn-purple", price: 390 },
+            { name: "Dbl Crispy S", color: "btn-teal", price: 830 },
+            { name: "Honey M Wrap", color: "btn-purple", price: 520 },
+            { name: "Jalp Wraptor", color: "btn-purple", price: 520 },
+            { name: "Santa Fe Wrap", color: "btn-purple", price: 540 },
+            { name: "Grill Wraptor", color: "btn-purple", price: 510 },
+            { name: "Free C.Sand", color: "btn-purple", price: 0 },
+            { name: "5Pc Churros", color: "btn-purple", price: 390 },
             { name: "", empty: true },
-            { name: "Jalp C.Chk PW", color: "btn-teal", price: 560 },
-            { name: "Q-OIL Meal Key", color: "btn-orange-red", price: 250 }
+            { name: "Jalp Chk PW", color: "btn-teal", price: 560 },
+            { name: "Q-OIL Meal", color: "btn-orange-red", price: 250 }
         ];
 
-        // ================= MENU DATA: COMBO (Image 2) =================
+        // ================= MENU DATA: COMBO =================
         const comboBurgerItems = [
-            { name: "Famous Star W Ch", color: "btn-combo-brown", price: 950, isCombo: true },
+            { name: "Fam Star W/Ch", color: "btn-combo-brown", price: 950, isCombo: true },
             { name: "Super Star Ch", color: "btn-combo-brown", price: 1150, isCombo: true },
-            { name: "Mush Swis Burg", color: "btn-combo-brown", price: 1050, isCombo: true },
+            { name: "Mush Swiss Brg", color: "btn-combo-brown", price: 1050, isCombo: true },
             { name: "Steak Loader", color: "btn-combo-brown", price: 890, isCombo: true },
             { name: "Big Burger", color: "btn-combo-brown", price: 920, isCombo: true },
             { name: "Jalp Burger", color: "btn-combo-brown", price: 940, isCombo: true },
-            { name: "Angus Mushroom", color: "btn-combo-brown", price: 1250, isCombo: true },
-            { name: "Angus Jalapeno", color: "btn-combo-brown", price: 1250, isCombo: true },
-            { name: "Philly Steak Ang", color: "btn-combo-brown", price: 1290, isCombo: true },
+            { name: "Angus Mushrm", color: "btn-combo-brown", price: 1250, isCombo: true },
+            { name: "Angus Jalp", color: "btn-combo-brown", price: 1250, isCombo: true },
+            { name: "Philly Stk Ang", color: "btn-combo-brown", price: 1290, isCombo: true },
             { name: "Angus Classic", color: "btn-combo-brown", price: 1190, isCombo: true },
-            { name: "Low Carb Angus", color: "btn-combo-brown", price: 1170, isCombo: true },
-            { name: "Ang Steak Loader", color: "btn-combo-brown", price: 1090, isCombo: true },
+            { name: "Low Carb Ang", color: "btn-combo-brown", price: 1170, isCombo: true },
+            { name: "Ang Stk Load", color: "btn-combo-brown", price: 1090, isCombo: true },
             { name: "Dbl Philly Chz", color: "btn-combo-brown", price: 1350, isCombo: true },
             { name: "Dbl Fam Star", color: "btn-combo-brown", price: 1190, isCombo: true },
-            { name: "Dbl Big Burger", color: "btn-combo-brown", price: 1120, isCombo: true },
-            { name: "Dbl Mush Swiss", color: "btn-combo-brown", price: 1220, isCombo: true },
-            { name: "Dbl Jalp Burger", color: "btn-combo-brown", price: 1140, isCombo: true },
-            { name: "Dbl Angus Class", color: "btn-combo-brown", price: 1450, isCombo: true },
-            { name: "Dbl Angus Jalp", color: "btn-combo-brown", price: 1490, isCombo: true },
-            { name: "Dbl Angus Mush", color: "btn-combo-brown", price: 1490, isCombo: true },
+            { name: "Dbl Big Brg", color: "btn-combo-brown", price: 1120, isCombo: true },
+            { name: "Dbl Mush Swis", color: "btn-combo-brown", price: 1220, isCombo: true },
+            { name: "Dbl Jalp Brg", color: "btn-combo-brown", price: 1140, isCombo: true },
+            { name: "Dbl Ang Class", color: "btn-combo-brown", price: 1450, isCombo: true },
+            { name: "Dbl Ang Jalp", color: "btn-combo-brown", price: 1490, isCombo: true },
+            { name: "Dbl Ang Mush", color: "btn-combo-brown", price: 1490, isCombo: true },
             { name: "Dbl Angus LC", color: "btn-combo-brown", price: 1420, isCombo: true },
-            { name: "Chz Steak Burger", color: "btn-combo-brown", price: 1020, isCombo: true },
-            { name: "DBL Chz Stk Bur", color: "btn-combo-brown", price: 1220, isCombo: true },
-            { name: "Dbl Steak Load H", color: "btn-combo-brown", price: 1060, isCombo: true },
-            { name: "Fam Star PrathaW", color: "btn-combo-brown", price: 880, isCombo: true }
+            { name: "Chz Stk Brg", color: "btn-combo-brown", price: 1020, isCombo: true },
+            { name: "Dbl Chz Stk", color: "btn-combo-brown", price: 1220, isCombo: true },
+            { name: "Dbl Stk Load", color: "btn-combo-brown", price: 1060, isCombo: true },
+            { name: "Fam Paratha W", color: "btn-combo-brown", price: 880, isCombo: true }
         ];
 
         const comboChickenItems = [
             { name: "Grilled Chk", color: "btn-combo-brown", price: 920, isCombo: true },
             { name: "Jalapeno Chk", color: "btn-combo-brown", price: 940, isCombo: true },
             { name: "Chk Fillet", color: "btn-combo-brown", price: 890, isCombo: true },
-            { name: "S.3PC Chk Tendrs", color: "btn-combo-brown", price: 850, isCombo: true },
+            { name: "S.3Pc Tendrs", color: "btn-combo-brown", price: 850, isCombo: true },
             { name: "SuperStar Chk", color: "btn-combo-brown", price: 1080, isCombo: true },
-            { name: "Grill Chk Junior", color: "btn-combo-brown", price: 750, isCombo: true },
-            { name: "Golden Chk 9 pc", color: "btn-combo-brown", price: 1750, isCombo: true },
-            { name: "Jalp Crispy Chk", color: "btn-combo-brown", price: 950, isCombo: true },
-            { name: "Buff Jalp C.Chk", color: "btn-combo-brown", price: 970, isCombo: true },
+            { name: "Grill Chk Jr", color: "btn-combo-brown", price: 750, isCombo: true },
+            { name: "Golden Chk 9p", color: "btn-combo-brown", price: 1750, isCombo: true },
+            { name: "Jalp Cris Chk", color: "btn-combo-brown", price: 950, isCombo: true },
+            { name: "Buff Jalp Chk", color: "btn-combo-brown", price: 970, isCombo: true },
             { name: "M&S Chk Sand", color: "btn-teal", price: 980, isCombo: true },
-            { name: "5PC Chk Tendrs", color: "btn-teal", price: 1090, isCombo: true },
-            { name: "S.5PC Chk Tendrs", color: "btn-teal", price: 1120, isCombo: true },
+            { name: "5Pc Tendrs", color: "btn-teal", price: 1090, isCombo: true },
+            { name: "S.5Pc Tendrs", color: "btn-teal", price: 1120, isCombo: true },
             { name: "Chk Crispy", color: "btn-teal", price: 910, isCombo: true },
             { name: "Chk Loader", color: "btn-teal", price: 790, isCombo: true },
-            { name: "3PC Chk Tendrs", color: "btn-teal", price: 820, isCombo: true },
-            { name: "Dbl Grill Chk Ju", color: "btn-teal", price: 940, isCombo: true },
+            { name: "3Pc Tendrs", color: "btn-teal", price: 820, isCombo: true },
+            { name: "Dbl Grill Jr", color: "btn-teal", price: 940, isCombo: true },
             { name: "Dbl M&S Chk", color: "btn-teal", price: 1160, isCombo: true },
             { name: "Dbl Grill Chk", color: "btn-teal", price: 1120, isCombo: true },
             { name: "Dbl Chk Fillet", color: "btn-teal", price: 1090, isCombo: true },
             { name: "Dbl Jalp Chk", color: "btn-teal", price: 1140, isCombo: true },
-            { name: "Dbl Chk Crispy S", color: "btn-teal", price: 1130, isCombo: true },
-            { name: "Jalapeno Wraptor", color: "btn-purple", price: 820, isCombo: true },
-            { name: "Santa Fe Wraptor", color: "btn-purple", price: 840, isCombo: true },
-            { name: "Honey M Wraptor", color: "btn-purple", price: 820, isCombo: true },
+            { name: "Dbl Crispy S", color: "btn-teal", price: 1130, isCombo: true },
+            { name: "Jalp Wraptor", color: "btn-purple", price: 820, isCombo: true },
+            { name: "Santa Fe Wrap", color: "btn-purple", price: 840, isCombo: true },
+            { name: "Honey M Wrap", color: "btn-purple", price: 820, isCombo: true },
             { name: "Grill Wraptor", color: "btn-purple", price: 810, isCombo: true },
-            { name: "Jalp C.Chk PW", color: "btn-combo-brown", price: 860, isCombo: true },
+            { name: "Jalp Chk PW", color: "btn-combo-brown", price: 860, isCombo: true },
             { name: "", empty: true },
-            { name: "HD HM Wraptor", color: "btn-purple", price: 840, isCombo: true },
-            { name: "HD BBQ Wraptor", color: "btn-purple", price: 840, isCombo: true },
+            { name: "HD HM Wrap", color: "btn-purple", price: 840, isCombo: true },
+            { name: "HD BBQ Wrap", color: "btn-purple", price: 840, isCombo: true },
             { name: "", empty: true }
         ];
 
-        // ================= MENU DATA: MARKETING MENU (Image 3) =================
+        // ================= MENU DATA: MARKETING MENU =================
         const marketingDealsItems = [
-            { name: "Carefour Vou 666", color: "btn-green", price: 666 },
-            { name: "Alfalah Voucher", color: "btn-purple", price: 750 },
-            { name: "week days deal", color: "btn-purple", price: 690 },
-            { name: "Bacha party 1199", color: "btn-purple", price: 1199 },
-            { name: "Bacha party 499", color: "btn-purple", price: 499 },
-            { name: "Total Parco Vou", color: "btn-purple", price: 650 },
+            { name: "Carrefour 666", color: "btn-green", price: 666 },
+            { name: "Alfalah Vou", color: "btn-purple", price: 750 },
+            { name: "Weekday Deal", color: "btn-purple", price: 690 },
+            { name: "Bacha 1199", color: "btn-purple", price: 1199 },
+            { name: "Bacha 499", color: "btn-purple", price: 499 },
+            { name: "Total Parco", color: "btn-purple", price: 650 },
             { name: "Dolmen Deal", color: "btn-purple", price: 790 },
             { name: "Zic Voucher", color: "btn-purple", price: 650 },
-            { name: "Bogo Liv Deal", color: "btn-blue", price: 850 },
+            { name: "BOGO Liv", color: "btn-blue", price: 850 },
             { name: "Hascol Deal", color: "btn-blue", price: 690 },
-            { name: "F Promo RegDrink", color: "btn-blue", price: 550 },
+            { name: "F Promo Drink", color: "btn-blue", price: 550 },
             { name: "Coffee Deal", color: "btn-blue", price: 390 },
             { name: "Free Meal", color: "btn-blue", price: 0 },
-            { name: "Coke Del Deal", color: "btn-blue", price: 620 },
+            { name: "Coke Deal", color: "btn-blue", price: 620 },
             { name: "Gym Khana", color: "btn-blue", price: 890 },
-            { name: "Golootlo Grill J", color: "btn-blue", price: 450 },
-            { name: "Golootlo Crispy", color: "btn-blue", price: 499 },
+            { name: "Golootlo Grl", color: "btn-blue", price: 450 },
+            { name: "Golootlo Crs", color: "btn-blue", price: 499 },
             { name: "", empty: true },
-            { name: "Onderland Vouch", color: "btn-blue", price: 750 },
-            { name: "Breakfast Deal", color: "btn-blue", price: 450 },
+            { name: "Onderland", color: "btn-blue", price: 750 },
+            { name: "Brkfast Deal", color: "btn-blue", price: 450 },
             { name: "", empty: true },
-            { name: "Minni Minors D1", color: "btn-blue", price: 590 },
-            { name: "Minni Minors D2", color: "btn-blue", price: 690 },
+            { name: "Minni D1", color: "btn-blue", price: 590 },
+            { name: "Minni D2", color: "btn-blue", price: 690 },
             { name: "", empty: true }
         ];
 
         const promotionsItems = [
-            { name: "Monday BOGO", color: "btn-yellow", price: 850 },
-            { name: "Tuesday BOGO", color: "btn-yellow", price: 850 },
-            { name: "Wednesday BOGO", color: "btn-yellow", price: 850 },
+            { name: "Mon BOGO", color: "btn-yellow", price: 850 },
+            { name: "Tue BOGO", color: "btn-yellow", price: 850 },
+            { name: "Wed BOGO", color: "btn-yellow", price: 850 },
             { name: "Winter Offer", color: "btn-yellow", price: 790 },
-            { name: "Coco Shake Deal", color: "btn-yellow", price: 550 },
+            { name: "Coco Deal", color: "btn-yellow", price: 550 },
             { name: "Golootlo 199", color: "btn-combo-brown", price: 199 }
         ];
 
@@ -848,23 +857,23 @@
             { name: "Double Feast", color: "btn-blue", price: 1290 },
             { name: "Deal For 3", color: "btn-blue", price: 1650 },
             { name: "Family Feast", color: "btn-blue", price: 2490 },
-            { name: "HB CHK Tndr Sand", color: "btn-blue", price: 450 },
-            { name: "HB CHK Tndr Wrap", color: "btn-blue", price: 450 },
-            { name: "6Pc G.Chk Bites", color: "btn-blue", price: 390 },
-            { name: "Santa C.Chk Sand", color: "btn-blue", price: 490 },
-            { name: "Valu Chk Sand", color: "btn-blue", price: 380 },
+            { name: "HB Tndr Sand", color: "btn-blue", price: 450 },
+            { name: "HB Tndr Wrap", color: "btn-blue", price: 450 },
+            { name: "6Pc Bites", color: "btn-blue", price: 390 },
+            { name: "Santa Sand", color: "btn-blue", price: 490 },
+            { name: "Valu Sand", color: "btn-blue", price: 380 },
             { name: "", empty: true },
             { name: "", empty: true },
             { name: "", empty: true },
             { name: "", empty: true }
         ];
 
-        // ================= MENU DATA: BEVERAGES & SIDE ITEMS (Image 4) =================
+        // ================= MENU DATA: BEVERAGES & SIDE ITEMS =================
         const beveragesTopItems = [
             { name: "Reg Drink", color: "btn-blue", price: 140 },
             { name: "Med Drink", color: "btn-blue", price: 170 },
             { name: "Lrg Drink", color: "btn-blue", price: 210 },
-            { name: "M. Water Sml", color: "btn-blue", price: 90 },
+            { name: "Water Sml", color: "btn-blue", price: 90 },
             { name: "Mochaccino", color: "btn-blue", price: 340 },
             { name: "Espresso", color: "btn-blue", price: 260 },
             { name: "Black Coffee", color: "btn-blue", price: 240 },
@@ -877,32 +886,32 @@
             { name: "Coke 350ml", color: "btn-rust-brown", price: 130 },
             { name: "", empty: true },
             { name: "", empty: true },
-            { name: "Diet Coke 350ml", color: "btn-rust-brown", price: 130 },
-            { name: "Sprite 350 ML", color: "btn-rust-brown", price: 130 },
-            { name: "Diet Sprit 350ML", color: "btn-rust-brown", price: 130 },
+            { name: "Diet Coke", color: "btn-rust-brown", price: 130 },
+            { name: "Sprite 350", color: "btn-rust-brown", price: 130 },
+            { name: "Diet Sprite", color: "btn-rust-brown", price: 130 },
             { name: "", empty: true }
         ];
 
         const beveragesShakesItems = [
-            { name: "Strawbry Shk12oz", color: "btn-green-darktext", price: 360 },
-            { name: "Choco Shke 12oz", color: "btn-green-darktext", price: 360 },
-            { name: "Vanila Shke 12oz", color: "btn-green-darktext", price: 360 },
+            { name: "Strw Shk 12", color: "btn-green-darktext", price: 360 },
+            { name: "Choc Shk 12", color: "btn-green-darktext", price: 360 },
+            { name: "Vanl Shk 12", color: "btn-green-darktext", price: 360 },
             { name: "", empty: true },
-            { name: "Coco Shake 12oz", color: "btn-green-darktext", price: 380 },
-            { name: "Matcha Shake12oz", color: "btn-green-darktext", price: 390 },
-            { name: "Chocolate Shake", color: "btn-purple", price: 420 },
-            { name: "Vanilla Shake", color: "btn-purple", price: 420 },
+            { name: "Coco Shk 12", color: "btn-green-darktext", price: 380 },
+            { name: "Matcha 12oz", color: "btn-green-darktext", price: 390 },
+            { name: "Choc Shake", color: "btn-purple", price: 420 },
+            { name: "Vanl Shake", color: "btn-purple", price: 420 },
             { name: "", empty: true },
-            { name: "Coco Shake 16oz", color: "btn-purple", price: 450 },
+            { name: "Coco Shk 16", color: "btn-purple", price: 450 },
             { name: "Lotus Shake", color: "btn-purple", price: 480 },
-            { name: "Strawberry Shake", color: "btn-purple", price: 420 },
-            { name: "Matcha Shake16oz", color: "btn-green-darktext", price: 460 },
-            { name: "Regular Peach", color: "btn-dark-slate", price: 240 },
-            { name: "Regular Ice Tea", color: "btn-dark-slate", price: 240 },
-            { name: "MintMrgrita 12oz", color: "btn-dark-slate", price: 280 },
+            { name: "Strw Shake", color: "btn-purple", price: 420 },
+            { name: "Matcha 16oz", color: "btn-green-darktext", price: 460 },
+            { name: "Reg Peach", color: "btn-dark-slate", price: 240 },
+            { name: "Reg Ice Tea", color: "btn-dark-slate", price: 240 },
+            { name: "Mint Marg 12", color: "btn-dark-slate", price: 280 },
             { name: "Lrg Ice Tea", color: "btn-blue", price: 290 },
-            { name: "Lrg Peach Tea", color: "btn-blue", price: 290 },
-            { name: "16oz Mintmagrita", color: "btn-blue", price: 340 },
+            { name: "Lrg Peach", color: "btn-blue", price: 290 },
+            { name: "Mint Marg 16", color: "btn-blue", price: 340 },
             { name: "Milo", color: "btn-blue", price: 260 }
         ];
 
@@ -914,14 +923,156 @@
             { name: "Lrg Fries", color: "btn-teal", price: 320 },
             { name: "Curls Bucket", color: "btn-teal", price: 590 },
             { name: "Loaded Fries", color: "btn-teal", price: 480 },
-            { name: "Kids Premium", color: "btn-teal", price: 250 },
-            { name: "Ice Cream Sundae", color: "btn-purple", price: 290 },
+            { name: "Kids Prem", color: "btn-teal", price: 250 },
+            { name: "Sundae", color: "btn-purple", price: 290 },
             { name: "Cookie", color: "btn-purple", price: 150 },
             { name: "Free Cookie", color: "btn-purple", price: 0 },
             { name: "Free Mug", color: "btn-purple", price: 0 },
-            { name: "Free Keychain", color: "btn-purple", price: 0 },
+            { name: "Free Keychn", color: "btn-purple", price: 0 },
             { name: "", empty: true }
         ];
+
+        // ================= SOFT & COMFORTABLE POS SOUND ENGINE (Tone.js) =================
+        let soundEnabled = true;
+        let softSynth = null;
+        let coinSynth = null;
+        let padSynth = null;
+
+        function initSoundEngine() {
+            if (typeof Tone === 'undefined') return;
+            if (Tone.context && Tone.context.state !== 'running') {
+                Tone.start().catch(() => {});
+            }
+            if (!softSynth) {
+                // Warm, gentle marimba/sine pluck for comfortable everyday touches
+                softSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.008, decay: 0.14, sustain: 0.02, release: 0.18 },
+                    volume: -15
+                }).toDestination();
+
+                // Delicate metallic bell/coin resonance for Cash & Transaction buttons
+                coinSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.005, decay: 0.28, sustain: 0.04, release: 0.35 },
+                    volume: -13
+                }).toDestination();
+
+                // Ultra-soft low thud/tone for Clear / Less / Backspace
+                padSynth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.01, decay: 0.12, sustain: 0, release: 0.15 },
+                    volume: -16
+                }).toDestination();
+            }
+        }
+
+        function playPosSound(type, pitchOffset = 0) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                initSoundEngine();
+                const now = Tone.now();
+
+                switch (type) {
+                    case 'menuItem': {
+                        // Gentle musical pop with subtle pitch variation per button
+                        const notes = ['C5', 'D5', 'E5', 'G5', 'A5'];
+                        const note = notes[Math.abs(pitchOffset) % notes.length];
+                        softSynth.triggerAttackRelease(note, '32n', now);
+                        break;
+                    }
+                    case 'comboItem': {
+                        // Warm two-note soft harmonic chime for combo meals
+                        softSynth.triggerAttackRelease('E5', '32n', now);
+                        softSynth.triggerAttackRelease('G5', '32n', now + 0.045);
+                        break;
+                    }
+                    case 'dealItem': {
+                        // Pleasant ascending triad shimmer for marketing deals
+                        softSynth.triggerAttackRelease('D5', '32n', now);
+                        softSynth.triggerAttackRelease('F#5', '32n', now + 0.04);
+                        softSynth.triggerAttackRelease('A5', '32n', now + 0.08);
+                        break;
+                    }
+                    case 'cashOpen': {
+                        // Soft cash drawer / coin clink cascade
+                        coinSynth.triggerAttackRelease('B5', '32n', now);
+                        coinSynth.triggerAttackRelease('E6', '16n', now + 0.055);
+                        coinSynth.triggerAttackRelease('G#6', '16n', now + 0.11);
+                        break;
+                    }
+                    case 'cashCoin': {
+                        // Crisp coin drop sound when tapping quick cash denominations (500/1000/2000/5000)
+                        coinSynth.triggerAttackRelease('E6', '32n', now);
+                        coinSynth.triggerAttackRelease('B6', '16n', now + 0.045);
+                        break;
+                    }
+                    case 'transactionComplete': {
+                        // Rich, satisfying cash register coins cascade + warm major chord
+                        coinSynth.triggerAttackRelease('C6', '32n', now);
+                        coinSynth.triggerAttackRelease('E6', '32n', now + 0.05);
+                        coinSynth.triggerAttackRelease('G6', '32n', now + 0.10);
+                        coinSynth.triggerAttackRelease('C7', '16n', now + 0.15);
+                        softSynth.triggerAttackRelease(['C4', 'E4', 'G4'], '8n', now + 0.16);
+                        break;
+                    }
+                    case 'categorySwitch': {
+                        // Soft air-whoosh / gentle tab click
+                        softSynth.triggerAttackRelease('A4', '32n', now);
+                        softSynth.triggerAttackRelease('D5', '32n', now + 0.035);
+                        break;
+                    }
+                    case 'keypad': {
+                        // Soft cushioned PIN / NumPad tap
+                        const padNotes = ['F4', 'G4', 'A4', 'C5'];
+                        const note = padNotes[Math.abs(pitchOffset) % padNotes.length];
+                        softSynth.triggerAttackRelease(note, '64n', now);
+                        break;
+                    }
+                    case 'addQty': {
+                        // Gentle upward step
+                        softSynth.triggerAttackRelease('G5', '32n', now);
+                        break;
+                    }
+                    case 'lessVoid': {
+                        // Soft downward mellow tone (non-harsh)
+                        padSynth.triggerAttackRelease('E4', '32n', now);
+                        padSynth.triggerAttackRelease('C4', '32n', now + 0.05);
+                        break;
+                    }
+                    case 'success': {
+                        // Soft welcoming chime on Sign In
+                        softSynth.triggerAttackRelease('C5', '16n', now);
+                        softSynth.triggerAttackRelease('E5', '16n', now + 0.06);
+                        softSynth.triggerAttackRelease('G5', '16n', now + 0.12);
+                        break;
+                    }
+                    case 'error': {
+                        // Muted gentle double-low pulse (comfortable, never jarring)
+                        padSynth.triggerAttackRelease('G3', '16n', now);
+                        padSynth.triggerAttackRelease('F3', '16n', now + 0.09);
+                        break;
+                    }
+                    default: {
+                        softSynth.triggerAttackRelease('C5', '64n', now);
+                    }
+                }
+            } catch (err) {
+                // Ignore audio context errors before user gesture
+            }
+        }
+
+        function togglePosSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            if (btn) {
+                btn.textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
+                btn.className = soundEnabled
+                    ? 'bg-[#2c3440] text-white px-1.5 py-0.5 rounded text-[9px] font-extrabold shadow-sm'
+                    : 'bg-gray-400 text-gray-900 px-1.5 py-0.5 rounded text-[9px] font-extrabold shadow-sm';
+            }
+            if (soundEnabled) playPosSound('categorySwitch');
+        }
 
         // ================= POS STATE =================
         const REQUIRED_PIN = '5471';
@@ -943,6 +1094,7 @@
         }
 
         function pressSignInDigit(digit) {
+            playPosSound('keypad', parseInt(digit, 10) || 0);
             document.getElementById('declinedAlert').classList.add('hidden');
             document.getElementById('pinStatusBadge').textContent = 'ENTER PIN';
             document.getElementById('pinStatusBadge').className = 'w-32 text-right text-xs sm:text-sm font-extrabold text-white';
@@ -954,6 +1106,7 @@
         }
 
         function clearSignInPin() {
+            playPosSound('lessVoid');
             enteredPin = '';
             updatePinDisplay();
             document.getElementById('declinedAlert').classList.add('hidden');
@@ -963,6 +1116,7 @@
 
         function submitSignInPin() {
             if (enteredPin === REQUIRED_PIN) {
+                playPosSound('success');
                 isAuthenticated = true;
                 enteredPin = '';
                 updatePinDisplay();
@@ -974,6 +1128,7 @@
                 renderMenuGrids();
                 updateStatusBanner('Ready For Your Next Entry');
             } else {
+                playPosSound('error');
                 const box = document.getElementById('signInBox');
                 const declinedEl = document.getElementById('declinedAlert');
                 const badgeEl = document.getElementById('pinStatusBadge');
@@ -1021,7 +1176,7 @@
         function fillGridItems(containerId, itemsList) {
             const container = document.getElementById(containerId);
             container.innerHTML = '';
-            itemsList.forEach(item => {
+            itemsList.forEach((item, idx) => {
                 if (item.empty) {
                     const spacer = document.createElement('div');
                     spacer.className = 'h-full w-full';
@@ -1030,7 +1185,8 @@
                     const btn = document.createElement('button');
                     btn.className = `pos-btn menu-item-btn ${item.color}`;
                     btn.textContent = item.name;
-                    btn.onclick = () => addItemToOrder(item);
+                    btn.title = `${item.name} - Rs. ${item.price}`;
+                    btn.onclick = () => addItemToOrder(item, idx);
                     container.appendChild(btn);
                 }
             });
@@ -1056,27 +1212,27 @@
             bevgContainer.classList.add('hidden');
             bevgContainer.classList.remove('flex');
 
-            // Render Functions Row 1
+            // Render Functions Row 1 (short clear labels so all buttons fit cleanly)
             if (isBevg) {
                 functionsRow1.innerHTML = `
-                    <button onclick="handleFunction('Add Customer')" class="pos-btn btn-blue col-span-2 text-[11px] sm:text-xs">Add Customer</button>
-                    <button onclick="handleFunction('Add')" class="pos-btn btn-tan-gold col-span-2 text-[11px] sm:text-xs">Add</button>
+                    <button onclick="handleFunction('Add Customer')" class="pos-btn btn-blue col-span-2 text-[10.5px]">Customer</button>
+                    <button onclick="handleFunction('Add')" class="pos-btn btn-tan-gold col-span-2 text-[10.5px]">Add +</button>
                     <div class="col-span-1"></div>
-                    <button onclick="handleFunction('Less')" class="pos-btn btn-yellow col-span-1 text-[11px] sm:text-xs">Less</button>
-                    <button onclick="handleFunction('Void')" class="pos-btn btn-red col-span-3 text-[11px] sm:text-xs">Void</button>
-                    <button onclick="handleFunction('Enter')" class="pos-btn btn-green-darktext col-span-2 text-[11px] sm:text-xs">Enter</button>
-                    <button onclick="handleFunction('Clear')" class="pos-btn btn-yellow col-span-1 text-[11px] sm:text-xs">Clear</button>
+                    <button onclick="handleFunction('Less')" class="pos-btn btn-yellow col-span-1 text-[10.5px]">Less</button>
+                    <button onclick="handleFunction('Void')" class="pos-btn btn-red col-span-3 text-[10.5px]">Void</button>
+                    <button onclick="handleFunction('Enter')" class="pos-btn btn-green-darktext col-span-2 text-[10.5px]">Enter</button>
+                    <button onclick="handleFunction('Clear')" class="pos-btn btn-yellow col-span-1 text-[10.5px]">Clear</button>
                 `;
             } else {
-                const modifyLabel = isMarketing ? 'Modify Deal' : 'Modify';
+                const modifyLabel = isMarketing ? 'Mod Deal' : 'Modify';
                 functionsRow1.innerHTML = `
-                    <button onclick="handleFunction('Add Customer')" class="pos-btn btn-blue col-span-2 text-[11px] sm:text-xs">Add Customer</button>
-                    <button id="modifyBtn" onclick="handleFunction('Modify')" class="pos-btn btn-tan-gold col-span-3 text-[11px] sm:text-xs">${modifyLabel}</button>
-                    <button onclick="handleFunction('Add')" class="pos-btn btn-cream col-span-1 text-[11px] sm:text-xs">Add</button>
-                    <button onclick="handleFunction('Less')" class="pos-btn btn-yellow col-span-1 text-[11px] sm:text-xs">Less</button>
-                    <button onclick="handleFunction('Void')" class="pos-btn btn-red col-span-3 text-[11px] sm:text-xs">Void</button>
-                    <button onclick="handleFunction('Enter')" class="pos-btn btn-green-darktext col-span-1 text-[11px] sm:text-xs">Enter</button>
-                    <button onclick="handleFunction('Clear')" class="pos-btn btn-yellow col-span-1 text-[11px] sm:text-xs">Clear</button>
+                    <button onclick="handleFunction('Add Customer')" class="pos-btn btn-blue col-span-2 text-[10.5px]">Customer</button>
+                    <button id="modifyBtn" onclick="handleFunction('Modify')" class="pos-btn btn-tan-gold col-span-3 text-[10.5px]">${modifyLabel}</button>
+                    <button onclick="handleFunction('Add')" class="pos-btn btn-cream col-span-1 text-[10.5px]">Add</button>
+                    <button onclick="handleFunction('Less')" class="pos-btn btn-yellow col-span-1 text-[10.5px]">Less</button>
+                    <button onclick="handleFunction('Void')" class="pos-btn btn-red col-span-3 text-[10.5px]">Void</button>
+                    <button onclick="handleFunction('Enter')" class="pos-btn btn-green-darktext col-span-1 text-[10.5px]">Enter</button>
+                    <button onclick="handleFunction('Clear')" class="pos-btn btn-yellow col-span-1 text-[10.5px]">Clear</button>
                 `;
             }
 
@@ -1116,21 +1272,22 @@
                     rightHeader.textContent = 'ALACARTE CHICKEN';
                 }
 
-                // Populate Burgers Column (33 items = 11 rows x 3 cols)
+                // Populate Burgers Column
                 const activeBurgers = isCombo ? comboBurgerItems : alacarteBurgerItems;
                 burgersGrid.innerHTML = '';
-                activeBurgers.forEach(item => {
+                activeBurgers.forEach((item, idx) => {
                     const btn = document.createElement('button');
                     btn.className = `pos-btn menu-item-btn ${item.color}`;
                     btn.textContent = item.name;
-                    btn.onclick = () => addItemToOrder(item);
+                    btn.title = `${item.name} - Rs. ${item.price}`;
+                    btn.onclick = () => addItemToOrder(item, idx);
                     burgersGrid.appendChild(btn);
                 });
 
-                // Populate Chicken Column (30 items = 10 rows x 3 cols)
+                // Populate Chicken Column
                 const activeChicken = isCombo ? comboChickenItems : alacarteChickenItems;
                 chickenGrid.innerHTML = '';
-                activeChicken.forEach(item => {
+                activeChicken.forEach((item, idx) => {
                     if (item.empty) {
                         const spacer = document.createElement('div');
                         spacer.className = 'h-full w-full';
@@ -1139,7 +1296,8 @@
                         const btn = document.createElement('button');
                         btn.className = `pos-btn menu-item-btn ${item.color}`;
                         btn.textContent = item.name;
-                        btn.onclick = () => addItemToOrder(item);
+                        btn.title = `${item.name} - Rs. ${item.price}`;
+                        btn.onclick = () => addItemToOrder(item, idx + 3);
                         chickenGrid.appendChild(btn);
                     }
                 });
@@ -1147,24 +1305,24 @@
                 // Update Bottom 4 Category Navigation Buttons
                 if (isCombo) {
                     categoryNavRow.innerHTML = `
-                        <button onclick="switchCategory('Alacarte')" class="pos-btn btn-cyan text-[11px] font-extrabold">Alacarte</button>
-                        <button onclick="switchCategory('Combo')" class="pos-btn btn-white text-[11px] font-extrabold">Combo</button>
-                        <button onclick="switchCategory('Deals')" class="pos-btn btn-orange-brown text-[11px] font-extrabold">Deals</button>
-                        <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink text-[11px] font-extrabold">Bevg/Side Items</button>
+                        <button onclick="switchCategory('Alacarte')" class="pos-btn btn-cyan text-[10.5px] font-extrabold leading-tight">Alacarte</button>
+                        <button onclick="switchCategory('Combo')" class="pos-btn btn-white text-[10.5px] font-extrabold leading-tight">Combo</button>
+                        <button onclick="switchCategory('Marketing Menu')" class="pos-btn btn-orange-brown text-[10px] font-extrabold leading-tight">Deals</button>
+                        <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink text-[10px] font-extrabold leading-tight">Bevg / Sides</button>
                     `;
                 } else {
                     categoryNavRow.innerHTML = `
-                        <button onclick="switchCategory('Alacarte')" class="pos-btn btn-white text-[11px] font-extrabold">Alacarte</button>
-                        <button onclick="switchCategory('Combo')" class="pos-btn btn-cyan text-[11px] font-extrabold">Combo</button>
-                        <button onclick="switchCategory('Marketing Menu')" class="pos-btn btn-orange-brown text-[11px] font-extrabold">Marketing Menu</button>
-                        <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink text-[11px] font-extrabold">Bevg/Side Items</button>
+                        <button onclick="switchCategory('Alacarte')" class="pos-btn btn-white text-[10.5px] font-extrabold leading-tight">Alacarte</button>
+                        <button onclick="switchCategory('Combo')" class="pos-btn btn-cyan text-[10.5px] font-extrabold leading-tight">Combo</button>
+                        <button onclick="switchCategory('Marketing Menu')" class="pos-btn btn-orange-brown text-[10px] font-extrabold leading-tight">Mktg Menu</button>
+                        <button onclick="switchCategory('Bevg/Side Items')" class="pos-btn btn-pink text-[10px] font-extrabold leading-tight">Bevg / Sides</button>
                     `;
                 }
             }
 
             // Update Functions Row 2
             const keypadSvg = `
-                <svg class="w-4 h-4 shrink-0 opacity-90" viewBox="0 0 24 24" fill="currentColor">
+                <svg class="w-3.5 h-3.5 shrink-0 opacity-90" viewBox="0 0 24 24" fill="currentColor">
                     <rect x="3" y="3" width="4" height="4" rx="0.5"/>
                     <rect x="10" y="3" width="4" height="4" rx="0.5"/>
                     <rect x="17" y="3" width="4" height="4" rx="0.5"/>
@@ -1179,33 +1337,33 @@
 
             if (isCombo || isMarketing || isBevg) {
                 functionsRow2.innerHTML = `
-                    <button onclick="handleFunction('Function')" class="pos-btn btn-pale-yellow col-span-2 text-[11px] sm:text-xs">Function</button>
-                    <button onclick="handleFunction('Cancel /Sign Out')" class="pos-btn btn-red col-span-2 text-[11px] sm:text-xs">Cancel /Sign Out</button>
-                    <button onclick="openNumPad()" class="pos-btn btn-blue col-span-8 text-xs justify-between px-4">
-                        <span class="w-4"></span>
+                    <button onclick="handleFunction('Function')" class="pos-btn btn-pale-yellow col-span-2 text-[10.5px]">Function</button>
+                    <button onclick="handleFunction('Cancel /Sign Out')" class="pos-btn btn-red col-span-2 text-[10px]">Sign Out</button>
+                    <button onclick="openNumPad()" class="pos-btn btn-blue col-span-8 text-[11px] justify-between px-4">
+                        <span class="w-3.5"></span>
                         <span>Num Pad</span>
                         ${keypadSvg}
                     </button>
                 `;
             } else {
                 functionsRow2.innerHTML = `
-                    <button onclick="handleFunction('Function')" class="pos-btn btn-pale-yellow col-span-2 text-[11px] sm:text-xs">Function</button>
-                    <button onclick="handleFunction('Cancel /Sign Out')" class="pos-btn btn-red col-span-2 text-[11px] sm:text-xs">Cancel /Sign Out</button>
-                    <button onclick="openCheckoutModal('Cash')" class="pos-btn btn-green-darktext !text-white col-span-3 text-xs gap-1.5">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <button onclick="handleFunction('Function')" class="pos-btn btn-pale-yellow col-span-2 text-[10.5px]">Function</button>
+                    <button onclick="handleFunction('Cancel /Sign Out')" class="pos-btn btn-red col-span-2 text-[10px]">Sign Out</button>
+                    <button onclick="openCheckoutModal('Cash')" class="pos-btn btn-green-darktext !text-white col-span-3 text-[11px] gap-1">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="6" width="20" height="12" rx="2" fill="#e8f5e9" stroke="#1b5e20"/>
                             <circle cx="12" cy="12" r="2.5" fill="#2e7d32"/>
                         </svg>
                         <span class="drop-shadow">Cash</span>
                     </button>
-                    <button onclick="openCheckoutModal('Credit Card')" class="pos-btn btn-bronze col-span-3 text-xs gap-1.5">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <button onclick="openCheckoutModal('Credit Card')" class="pos-btn btn-bronze col-span-3 text-[11px] gap-1">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="5" width="20" height="14" rx="2" fill="#fff8e1" stroke="#4e342e"/>
                             <line x1="2" y1="10" x2="22" y2="10" stroke="#4e342e" stroke-width="2.5"/>
                         </svg>
-                        <span>Credit Card</span>
+                        <span>Card</span>
                     </button>
-                    <button onclick="openNumPad()" class="pos-btn btn-blue col-span-2 text-[11px] sm:text-xs gap-1">
+                    <button onclick="openNumPad()" class="pos-btn btn-blue col-span-2 text-[10.5px] gap-1">
                         <span>Num Pad</span>
                         ${keypadSvg}
                     </button>
@@ -1214,7 +1372,17 @@
         }
 
         // ================= ORDER OPERATIONS & AUTOMATIC TOTALS =================
-        function addItemToOrder(item) {
+        function addItemToOrder(item, btnIdx = 0) {
+            if (item.price < 0) {
+                playPosSound('cashCoin');
+            } else if (item.isCombo) {
+                playPosSound('comboItem');
+            } else if (currentCategory === 'Marketing Menu') {
+                playPosSound('dealItem');
+            } else {
+                playPosSound('menuItem', btnIdx);
+            }
+
             const qtyToAdd = pendingQtyPrefix && pendingQtyPrefix > 0 ? pendingQtyPrefix : 1;
             pendingQtyPrefix = null;
 
@@ -1262,6 +1430,7 @@
                         : 'bg-white hover:bg-[#dce3ec] text-[#111] border-gray-300'
                 }`;
                 row.onclick = () => {
+                    playPosSound('keypad', idx);
                     selectedIndex = idx;
                     updateStatusBanner(`Qty: ${item.qty} Selected (${item.name})`);
                     renderReceipt();
@@ -1279,7 +1448,6 @@
                 listEl.appendChild(row);
             });
 
-            // Auto-scroll left receipt list to bottom when new items added
             listEl.scrollTop = listEl.scrollHeight;
 
             const finalTotal = Math.max(0, grossSubtotal - totalDiscount);
@@ -1302,14 +1470,17 @@
         function handleFunction(fnName) {
             if (fnName === 'Add') {
                 if (selectedIndex >= 0 && orderItems[selectedIndex]) {
+                    playPosSound('addQty');
                     orderItems[selectedIndex].qty += 1;
                     updateStatusBanner(`Qty: ${orderItems[selectedIndex].qty} (${orderItems[selectedIndex].name})`);
                     renderReceipt();
                 } else {
+                    playPosSound('error');
                     updateStatusBanner('Select an item on left receipt first');
                 }
             } else if (fnName === 'Less') {
                 if (selectedIndex >= 0 && orderItems[selectedIndex]) {
+                    playPosSound('lessVoid');
                     if (orderItems[selectedIndex].qty > 1) {
                         orderItems[selectedIndex].qty -= 1;
                         updateStatusBanner(`Qty: ${orderItems[selectedIndex].qty} (${orderItems[selectedIndex].name})`);
@@ -1320,18 +1491,22 @@
                     }
                     renderReceipt();
                 } else {
+                    playPosSound('error');
                     updateStatusBanner('Select an item on left receipt first');
                 }
             } else if (fnName === 'Void') {
                 if (selectedIndex >= 0 && orderItems[selectedIndex]) {
+                    playPosSound('lessVoid');
                     const voided = orderItems.splice(selectedIndex, 1)[0];
                     selectedIndex = orderItems.length - 1;
                     updateStatusBanner(`VOIDED: ${voided.name}`);
                     renderReceipt();
                 } else {
+                    playPosSound('error');
                     updateStatusBanner('Select an item to Void');
                 }
             } else if (fnName === 'Clear') {
+                playPosSound('lessVoid');
                 orderItems = [];
                 selectedIndex = -1;
                 pendingQtyPrefix = null;
@@ -1339,27 +1514,33 @@
                 updateStatusBanner('Ready For Your Next Entry');
                 renderReceipt();
             } else if (fnName === 'Add Customer') {
+                playPosSound('categorySwitch');
                 document.getElementById('customerNameInput').value = '';
                 document.getElementById('customerModal').classList.remove('hidden');
             } else if (fnName === 'Modify') {
                 if (selectedIndex >= 0 && orderItems[selectedIndex]) {
+                    playPosSound('comboItem');
                     if (!orderItems[selectedIndex].name.includes('(Modified)')) {
                         orderItems[selectedIndex].name += ' (Modified)';
                     }
                     updateStatusBanner('Item Modified');
                     renderReceipt();
                 } else {
+                    playPosSound('error');
                     updateStatusBanner('Select an item to Modify');
                 }
             } else if (fnName === 'Enter') {
                 if (orderItems.length === 0) {
+                    playPosSound('error');
                     updateStatusBanner('No items punched to send');
                 } else {
                     openCheckoutModal('Cash');
                 }
             } else if (fnName === 'Cancel /Sign Out') {
+                playPosSound('lessVoid');
                 signOutTerminal();
             } else {
+                playPosSound('categorySwitch');
                 updateStatusBanner(`Function: ${fnName}`);
             }
         }
@@ -1367,9 +1548,11 @@
         // ================= CHECKOUT / SETTLEMENT MODAL =================
         function openCheckoutModal(method) {
             if (orderItems.length === 0) {
+                playPosSound('error');
                 updateStatusBanner('No items in current check');
                 return;
             }
+            playPosSound('cashOpen');
             activePaymentMethod = method;
             const totalDue = parseInt(document.getElementById('totalText').textContent, 10) || 0;
             document.getElementById('checkoutTitle').textContent = `${method} Checkout — Check #${checkNumber}`;
@@ -1387,10 +1570,12 @@
         }
 
         function closeCheckoutModal() {
+            playPosSound('lessVoid');
             document.getElementById('checkoutModal').classList.add('hidden');
         }
 
         function setQuickCash(amount) {
+            playPosSound('cashCoin');
             document.getElementById('cashTenderInput').value = amount;
             updateChangeDue();
         }
@@ -1403,6 +1588,7 @@
         }
 
         function confirmCheckoutPayment() {
+            playPosSound('transactionComplete');
             const totalDue = parseInt(document.getElementById('totalText').textContent, 10) || 0;
             let statusMsg = `Paid Rs. ${totalDue} (${activePaymentMethod}) — Check #${checkNumber} Closed!`;
             if (activePaymentMethod === 'Cash') {
@@ -1412,7 +1598,7 @@
                     statusMsg += ` Change: Rs. ${change}`;
                 }
             }
-            closeCheckoutModal();
+            document.getElementById('checkoutModal').classList.add('hidden');
             updateStatusBanner(statusMsg);
             checkNumber++;
             document.getElementById('orderNumberDisplay').textContent = `Check #${checkNumber}`;
@@ -1424,18 +1610,21 @@
 
         // ================= CUSTOMER MODAL =================
         function closeCustomerModal() {
+            playPosSound('lessVoid');
             document.getElementById('customerModal').classList.add('hidden');
         }
 
         function saveCustomerTag() {
+            playPosSound('success');
             const val = document.getElementById('customerNameInput').value.trim();
             const tag = val ? val.toUpperCase() : ('CAR-' + Math.floor(10 + Math.random() * 89));
             document.getElementById('customerCell').textContent = tag;
             updateStatusBanner(`Customer Assigned: ${tag}`);
-            closeCustomerModal();
+            document.getElementById('customerModal').classList.add('hidden');
         }
 
         function switchCategory(cat) {
+            playPosSound('categorySwitch');
             if (cat === 'Alacarte' || cat === 'Combo' || cat === 'Marketing Menu' || cat === 'Bevg/Side Items') {
                 currentCategory = cat;
                 renderMenuGrids();
@@ -1451,11 +1640,38 @@
 
         // ================= NUM PAD MODAL LOGIC =================
         function openNumPad() {
+            playPosSound('categorySwitch');
             document.getElementById('modalInput').value = '0';
             document.getElementById('posModal').classList.remove('hidden');
         }
 
         function closeModal() {
+            playPosSound('lessVoid');
+            document.getElementById('posModal').classList.add('hidden');
+        }
+
+        function numPress(digit) {
+            playPosSound('keypad', parseInt(digit, 10) || 0);
+            const input = document.getElementById('modalInput');
+            if (input.value === '0') {
+                input.value = digit;
+            } else if (input.value.length < 4) {
+                input.value += digit;
+            }
+        }
+
+        function numClear() {
+            playPosSound('lessVoid');
+            document.getElementById('modalInput').value = '0';
+        }
+
+        function numEnter() {
+            playPosSound('success');
+            const val = parseInt(document.getElementById('modalInput').value, 10);
+            if (val > 0) {
+                pendingQtyPrefix = val;
+                updateStatusBanner(`Next Item Qty Set To: ${val}`);
+            }
             document.getElementById('posModal').classList.add('hidden');
         }
 
